@@ -49,7 +49,7 @@ function useClickableCard<T extends HTMLElement>({
 				}
 			}
 		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react/exhaustive-deps
 		[],
 	);
 
@@ -75,7 +75,7 @@ function useClickableCard<T extends HTMLElement>({
 				}
 			}
 		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react/exhaustive-deps
 		[router, newTab, scroll, external],
 	);
 
@@ -96,7 +96,7 @@ function useClickableCard<T extends HTMLElement>({
 		return () => {
 			abortController.abort();
 		};
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// oxlint-disable-next-line react/exhaustive-deps
 	}, [handleMouseDown, handleMouseUp]);
 
 	return {
