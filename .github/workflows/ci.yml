@@ -59,7 +59,7 @@ jobs:
       - name: Typecheck
         run: pnpm exec tsc --noEmit
 
-      - name: Lint
+      - name: Lint with Oxlint
         run: pnpm lint
 
       - name: Apply database migrations

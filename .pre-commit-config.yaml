@@ -19,7 +19,7 @@ repos:
       - id: detect-private-key
         name: ⚙️ Detect private key
       - id: debug-statements
-        name: "⚙️ Check debug statements"
+        name: '⚙️ Check debug statements'
 
   - repo: https://github.com/hadolint/hadolint
     rev: v2.13.1-beta
@@ -27,14 +27,16 @@ repos:
       - id: hadolint
         name: 🐳 Lint Dockerfiles
 
-  - repo: https://github.com/biomejs/pre-commit
-    rev: "v2.0.6" # Use the sha / tag you want to point at
+  - repo: local
     hooks:
-      - id: biome-check
-        name: 🌿 Biome check
+      - id: oxfmt
+        name: Format with Oxfmt
+        entry: pnpm exec oxfmt --write --no-error-on-unmatched-pattern
+        language: system
+        files: '\.(js|jsx|mjs|cjs|ts|tsx|mts|cts|json|jsonc|css|html|md|mdx|yaml|yml)$'
 
   - repo: https://github.com/shssoichiro/oxipng
     rev: v9.1.5
     hooks:
       - id: oxipng
-        args: ["-o", "4", "--strip", "safe", "--alpha"]
+        args: ['-o', '4', '--strip', 'safe', '--alpha']
