@@ -1,65 +1,48 @@
-import config from "@payload-config";
-import { unstable_cache } from "next/cache";
-import { getServerSideSitemap } from "next-sitemap";
-import { getPayload } from "payload";
-import { getServerSideURL } from "@/utilities/getURL";
+import config from '@payload-config'
+import { unstable_cache } from 'next/cache'
+import { getServerSideSitemap } from 'next-sitemap'
+import { getPayload } from 'payload'
+import { getServerSideURL } from '@/utilities/getURL'
 
 const getPagesSitemap = unstable_cache(
-	async () => {
-		const payload = await getPayload({ config });
-		const SITE_URL = getServerSideURL();
+  async () => {
+    const payload = await getPayload({ config })
+    const SITE_URL = getServerSideURL()
 
-		const results = await payload.find({
-			collection: "pages",
-			overrideAccess: false,
-			draft: false,
-			depth: 0,
-			limit: 0,
-			pagination: false,
-			where: {
-				_status: {
-					equals: "published",
-				},
-			},
-			select: {
-				slug: true,
-				updatedAt: true,
-			},
-		});
+    const results = await payload.find({
+      collection: 'pages',
+      overrideAccess: false,
+      draft: false,
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      where: {
+        _status: {
+          equals: 'published',
+        },
+      },
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
+    })
 
-		const dateFallback = new Date().toISOString();
+    const staticPaths = ['/', '/posts', '/categorias', '/etiquetas', '/productos', '/acerca']
+    const defaultSitemap = staticPaths.map((path) => ({ loc: `${SITE_URL}${path}` }))
+    const sitemap = results.docs
+      .filter((page) => page.slug && page.slug !== 'home' && !staticPaths.includes(`/${page.slug}`))
+      .map((page) => ({ loc: `${SITE_URL}/${page.slug}`, lastmod: page.updatedAt }))
 
-		const defaultSitemap = [
-			{
-				loc: `${SITE_URL}/posts`,
-				lastmod: dateFallback,
-			},
-		];
-
-		const sitemap = results.docs
-			? results.docs
-					.filter((page) => Boolean(page?.slug))
-					.map((page) => {
-						return {
-							loc:
-								page?.slug === "home"
-									? `${SITE_URL}/`
-									: `${SITE_URL}/${page?.slug}`,
-							lastmod: page.updatedAt || dateFallback,
-						};
-					})
-			: [];
-
-		return [...defaultSitemap, ...sitemap];
-	},
-	["pages-sitemap"],
-	{
-		tags: ["pages-sitemap"],
-	},
-);
+    return [...defaultSitemap, ...sitemap]
+  },
+  ['pages-sitemap'],
+  {
+    tags: ['pages-sitemap'],
+  },
+)
 
 export async function GET() {
-	const sitemap = await getPagesSitemap();
+  const sitemap = await getPagesSitemap()
 
-	return getServerSideSitemap(sitemap);
+  return getServerSideSitemap(sitemap)
 }

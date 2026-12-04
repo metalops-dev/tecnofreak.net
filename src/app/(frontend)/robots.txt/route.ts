@@ -1,17 +1,17 @@
-import { getServerSideURL } from "@/utilities/getURL";
+import { getServerSideURL } from '@/utilities/getURL'
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic'
 
 export function GET() {
-	const siteURL = getServerSideURL();
-	const body = `User-agent: *
+  const siteURL = getServerSideURL()
+  const body = `User-agent: *
 Disallow: /admin
 Disallow: /api
-Disallow: /search
+Allow: /api/media/file/
 Sitemap: ${siteURL}/sitemap.xml
-`;
+`
 
-	return new Response(body, {
-		headers: { "Content-Type": "text/plain; charset=utf-8" },
-	});
+  return new Response(body, {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  })
 }

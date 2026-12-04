@@ -1,0 +1,43 @@
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@payload-config', () => ({ default: {} }))
+vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn }))
+vi.mock('payload', () => ({
+  getPayload: async () => ({
+    find: async () => ({
+      docs: [
+        { slug: 'home', updatedAt: '2026-01-01' },
+        { slug: 'acerca', updatedAt: '2026-01-01' },
+        { slug: 'example', updatedAt: '2026-01-01' },
+      ],
+    }),
+  }),
+}))
+vi.mock('next-sitemap', () => ({
+  getServerSideSitemap: (entries: unknown) => Response.json(entries),
+}))
+
+import { GET as robots } from '@/app/(frontend)/robots.txt/route'
+import { GET as sitemap } from '@/app/(frontend)/(sitemaps)/pages-sitemap.xml/route'
+
+describe('SEO routes', () => {
+  it('allows public media and search while keeping the API disallowed', async () => {
+    const text = await robots().text()
+    expect(text).toContain('Disallow: /api\nAllow: /api/media/file/')
+    expect(text).not.toContain('Disallow: /search')
+  })
+  it('includes static routes without duplicate CMS paths', async () => {
+    const entries = await (await sitemap()).json()
+    const paths = entries.map((entry: { loc: string }) => new URL(entry.loc).pathname)
+    expect(paths).toEqual([
+      '/',
+      '/posts',
+      '/categorias',
+      '/etiquetas',
+      '/productos',
+      '/acerca',
+      '/example',
+    ])
+    expect(entries[0]).not.toHaveProperty('lastmod')
+  })
+})
