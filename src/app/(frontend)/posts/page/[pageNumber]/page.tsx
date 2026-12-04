@@ -1,64 +1,61 @@
-import configPromise from "@payload-config";
-import { notFound } from "next/navigation";
-import type { Metadata } from "next/types";
-import { getPayload } from "payload";
-import { PostsArchive } from "@/components/PostsArchive";
+import configPromise from '@payload-config'
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next/types'
+import { getPayload } from 'payload'
+import { PostsArchive } from '@/components/PostsArchive'
 
-import { getYearCounts } from "@/utilities/getYearCounts";
+import { getYearCounts } from '@/utilities/getYearCounts'
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic'
 
-const PER_PAGE = 24;
+const PER_PAGE = 24
 
 type Args = {
-	params: Promise<{
-		pageNumber: string;
-	}>;
-};
-
-export default async function Page({ params: paramsPromise }: Args) {
-	const { pageNumber } = await paramsPromise;
-	const payload = await getPayload({ config: configPromise });
-
-	const page = Number(pageNumber);
-	if (!Number.isInteger(page) || page < 2) notFound();
-
-	const [posts, yearCounts] = await Promise.all([
-		payload.find({
-			collection: "posts",
-			depth: 1,
-			limit: PER_PAGE,
-			page,
-			overrideAccess: false,
-			sort: "-publishedAt",
-			where: { _status: { equals: "published" } },
-		}),
-		getYearCounts(),
-	]);
-
-	if (page > posts.totalPages) notFound();
-
-	return (
-		<PostsArchive
-			docs={posts.docs}
-			page={posts.page ?? page}
-			totalPages={Math.max(1, posts.totalPages)}
-			totalDocs={posts.totalDocs}
-			basePath="/posts"
-			firstPageHref="/posts"
-			yearCounts={yearCounts}
-		/>
-	);
+  params: Promise<{
+    pageNumber: string
+  }>
 }
 
-export async function generateMetadata({
-	params: paramsPromise,
-}: Args): Promise<Metadata> {
-	const { pageNumber } = await paramsPromise;
-	return {
-		title: `Todas las noticias — página ${pageNumber}`,
-		description:
-			"Archivo completo de artículos de tecnofreak.net, filtrable por año.",
-		alternates: { canonical: `/posts/page/${pageNumber}` },
-	};
+export default async function Page({ params: paramsPromise }: Args) {
+  const { pageNumber } = await paramsPromise
+  const payload = await getPayload({ config: configPromise })
+
+  const page = Number(pageNumber)
+  if (!Number.isInteger(page) || page < 2) notFound()
+
+  const [posts, yearCounts] = await Promise.all([
+    payload.find({
+      collection: 'posts',
+      depth: 1,
+      limit: PER_PAGE,
+      page,
+      overrideAccess: false,
+      sort: '-publishedAt',
+      where: { _status: { equals: 'published' } },
+    }),
+    getYearCounts(),
+  ])
+
+  if (page > posts.totalPages) notFound()
+
+  return (
+    <PostsArchive
+      docs={posts.docs}
+      page={posts.page ?? page}
+      totalPages={Math.max(1, posts.totalPages)}
+      totalDocs={posts.totalDocs}
+      basePath="/posts"
+      firstPageHref="/posts"
+      yearCounts={yearCounts}
+    />
+  )
+}
+
+export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  const { pageNumber } = await paramsPromise
+  return {
+    title: `Todas las noticias | página ${pageNumber}`,
+    description: 'Archivo completo de artículos de tecnofreak.net, filtrable por año.',
+    alternates: { canonical: `/posts/page/${pageNumber}` },
+  }
 }
