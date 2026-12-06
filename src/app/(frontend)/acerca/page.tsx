@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import type { Metadata } from 'next/types'
 
 export const metadata: Metadata = {
@@ -21,8 +20,7 @@ export default function Acerca() {
           análisis de gadgets y software, y opiniones sin ruido ni jerga innecesaria.
         </p>
         <p>
-          Si quieres seguir las novedades, suscríbete al <a href="/rss.xml">feed RSS</a> o explora
-          los artículos por <Link href="/categorias">categoría</Link>.
+          Si quieres seguir las novedades, suscríbete al <a href="/rss.xml">feed RSS</a>.
         </p>
       </div>
     </div>
