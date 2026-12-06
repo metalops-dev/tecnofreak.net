@@ -198,6 +198,49 @@ test.describe('Frontend', () => {
         expect(dimensions.linkRight).toBeLessThanOrEqual(dimensions.right)
         expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
       }
+      const card = page.locator('section[aria-label="Productos destacados"] article').first()
+      for (const width of [200, 240, 320, 350, 512, 600, 672]) {
+        const dimensions = await card.evaluate((element, width) => {
+          element.style.width = `${width}px`
+          const card = element.getBoundingClientRect()
+          const title = element.querySelector('h3')!.getBoundingClientRect()
+          const link = element.querySelector('a')!.getBoundingClientRect()
+          return {
+            titleWidth: title.width,
+            linkLeft: link.left - card.left,
+            linkRight: link.right - card.left,
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+          }
+        }, width)
+        expect(dimensions.titleWidth).toBeGreaterThanOrEqual(width < 672 ? width - 40 : 200)
+        expect(dimensions.linkLeft).toBeGreaterThanOrEqual(0)
+        expect(dimensions.linkRight).toBeLessThanOrEqual(width)
+        expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
+      }
+      const link = card.locator('a').first()
+      await link.evaluate((element) => {
+        element.style.transition = 'none'
+      })
+      const linkStyle = () =>
+        link.evaluate((element) => {
+          const style = getComputedStyle(element)
+          return {
+            color: style.color,
+            background: style.backgroundColor,
+            decoration: style.textDecorationLine,
+          }
+        })
+      const normal = await linkStyle()
+      await link.hover()
+      const hovered = await linkStyle()
+      await page.mouse.move(0, 0)
+      await card.evaluate((element) => element.parentElement!.classList.add('prose'))
+      expect(await linkStyle()).toEqual(normal)
+      expect(normal.color).not.toBe(normal.background)
+      expect(normal.decoration).toBe('none')
+      await link.hover()
+      expect(await linkStyle()).toEqual(hovered)
     } finally {
       if (postID !== undefined)
         await payload.delete({

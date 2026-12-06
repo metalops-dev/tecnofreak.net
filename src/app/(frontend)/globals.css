@@ -359,7 +359,7 @@
 .prose h3 {
 	font-size: 1.3rem;
 }
-.prose a {
+.prose a:not(:where(.not-prose *)) {
 	color: var(--color-ink);
 	text-decoration: underline;
 	text-decoration-thickness: 1px;
@@ -367,7 +367,7 @@
 	text-underline-offset: 3px;
 	transition: color 120ms ease-out;
 }
-.prose a:hover {
+.prose a:not(:where(.not-prose *)):hover {
 	color: var(--color-teal);
 }
 .prose ul,
