@@ -151,3 +151,13 @@ jobs:
           done
           docker logs tecnofreak-ci-test
           exit 1
+
+      - name: Check migrations in Docker image
+        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+        run: |
+          docker run --rm --network host \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e PAYLOAD_SECRET="$PAYLOAD_SECRET" \
+            -e NEXT_PUBLIC_SERVER_URL="$NEXT_PUBLIC_SERVER_URL" \
+            ghcr.io/${{ github.repository }}:ci-${{ github.sha }} \
+            ./node_modules/.bin/payload migrate:status
