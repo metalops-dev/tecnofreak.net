@@ -1,29 +1,26 @@
-# Imagen de RUNTIME únicamente: el build de Next se hace en GitHub Actions
-# (con Postgres efímero) y el .next compilado entra por el contexto.
-
-FROM node:26.13.1-alpine
-
-RUN apk add --no-cache libc6-compat
-
+# Next.js is built in CI; the compiled .next directory is supplied as build context.
+FROM node:26.13.1-bookworm-slim AS base
 WORKDIR /app
+
+FROM base AS dependencies
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN npm install -g pnpm@12.0.0 && pnpm install --frozen-lockfile --prod
+
+FROM base AS runtime
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_OPTIONS=--no-deprecation
 
-# Dependencias de producción
+COPY --from=dependencies /app/node_modules ./node_modules
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN npm install -g pnpm@latest && pnpm install --frozen-lockfile --prod
-
-COPY .next ./.next
-COPY public ./public
+COPY --chown=node:node .next ./.next
+COPY --chown=node:node public ./public
 COPY src ./src
 COPY scripts ./scripts
 COPY next.config.ts ./
 COPY redirects.ts ./
 COPY tsconfig.json ./
 
-RUN chown -R node:node /app/.next /app/public
-
-USER node
+USER 1000:1000
 EXPOSE 3000
-ENV NODE_OPTIONS=--no-deprecation
 CMD ["./node_modules/.bin/next", "start"]
