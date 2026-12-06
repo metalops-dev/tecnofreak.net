@@ -5,6 +5,21 @@ on:
     branches: [main]
   push:
     branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.npmrc'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'next.config.ts'
+      - 'postcss.config.js'
+      - 'tailwind.config.mjs'
+      - 'tsconfig.json'
+      - 'redirects.ts'
   workflow_dispatch:
 
 permissions:
