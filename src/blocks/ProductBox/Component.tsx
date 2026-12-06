@@ -21,8 +21,8 @@ export const ProductBoxBlock: React.FC<Props> = ({ product }) => {
 
   return (
     <article className="@container not-prose group my-6 break-words overflow-hidden border-t-2 border-teal bg-paper transition-colors duration-100 hover:bg-paper-2">
-      <div className="flex h-full flex-col @lg:flex-row">
-        <div className="flex min-h-0 min-w-0 aspect-[4/3] w-full items-center justify-center bg-white p-5 @lg:aspect-auto @lg:w-36 @lg:shrink-0 @lg:self-stretch">
+      <div className="flex h-full flex-col @2xl:flex-row">
+        <div className="flex min-h-0 min-w-0 aspect-[4/3] w-full items-center justify-center bg-white p-5 @2xl:aspect-auto @2xl:w-36 @2xl:shrink-0 @2xl:self-stretch">
           {product.image && typeof product.image === 'object' ? (
             <Media
               resource={product.image}
@@ -40,7 +40,7 @@ export const ProductBoxBlock: React.FC<Props> = ({ product }) => {
         <div className="flex min-w-0 grow flex-col p-5">
           {product.brand && <p className="kicker text-teal">{product.brand}</p>}
           <h3
-            className="font-display mt-1 line-clamp-3 text-lg font-bold leading-snug tracking-tight text-ink transition-colors duration-100 group-hover:text-teal @lg:text-xl"
+            className="font-display mt-1 line-clamp-3 text-lg font-bold leading-snug tracking-tight text-ink transition-colors duration-100 group-hover:text-teal @2xl:text-xl"
             title={product.title}
           >
             {cardTitle}
@@ -63,7 +63,7 @@ export const ProductBoxBlock: React.FC<Props> = ({ product }) => {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule px-5 py-4 @lg:flex-col @lg:items-stretch @lg:justify-center @lg:gap-3 @lg:border-l @lg:border-t-0 @lg:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule px-5 py-4 @2xl:flex-col @2xl:items-stretch @2xl:justify-center @2xl:gap-3 @2xl:border-l @2xl:border-t-0 @2xl:p-5">
           <div className="min-w-0">
             {product.price ? (
               <p className="font-display text-xl font-bold leading-none">{product.price}</p>
@@ -76,7 +76,7 @@ export const ProductBoxBlock: React.FC<Props> = ({ product }) => {
             href={buildAmazonUrl(product.asin)}
             target="_blank"
             rel="sponsored nofollow noopener"
-            className="inline-flex h-11 grow items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-6 text-sm font-semibold text-paper transition-colors duration-100 hover:bg-teal @lg:grow-0"
+            className="inline-flex h-11 grow items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-6 text-sm font-semibold text-paper transition-colors duration-100 hover:bg-teal @2xl:grow-0"
           >
             Ver en Amazon
             <svg
