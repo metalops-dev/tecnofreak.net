@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { getPayload } from 'payload'
+import sharp from 'sharp'
 import config from '../../src/payload.config.js'
 
 test.describe('Frontend', () => {
@@ -142,7 +143,20 @@ test.describe('Frontend', () => {
       data: { title: 'Auriculares inalámbricos de prueba', asin: `E2E${id}`, price: '94,99 €' },
     })
     let postID: number | undefined
+    let mediaID: number | undefined
     try {
+      const data = await sharp({
+        create: { width: 100, height: 400, channels: 3, background: '#567' },
+      })
+        .png()
+        .toBuffer()
+      const media = await payload.create({
+        collection: 'media',
+        data: { alt: 'Portrait product test' },
+        file: { name: `e2e-${id}.png`, mimetype: 'image/png', data, size: data.length },
+      })
+      mediaID = media.id
+      await payload.update({ collection: 'products', id: product.id, data: { image: media.id } })
       const post = await payload.create({
         collection: 'posts',
         data: {
@@ -199,14 +213,23 @@ test.describe('Frontend', () => {
         expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
       }
       const card = page.locator('section[aria-label="Productos destacados"] article').first()
+      const image = card.locator('img')
+      await image.scrollIntoViewIfNeeded()
+      await expect
+        .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalHeight))
+        .toBeGreaterThan(0)
       for (const width of [200, 240, 320, 350, 512, 600, 672]) {
         const dimensions = await card.evaluate((element, width) => {
           element.style.width = `${width}px`
           const card = element.getBoundingClientRect()
           const title = element.querySelector('h3')!.getBoundingClientRect()
           const link = element.querySelector('a')!.getBoundingClientRect()
+          const image = element.querySelector('img')!.getBoundingClientRect()
+          const imageBox = element.firstElementChild!.firstElementChild!.getBoundingClientRect()
           return {
             titleWidth: title.width,
+            imageTop: image.top - imageBox.top,
+            imageBottom: image.bottom - imageBox.bottom,
             linkLeft: link.left - card.left,
             linkRight: link.right - card.left,
             scrollWidth: element.scrollWidth,
@@ -214,6 +237,8 @@ test.describe('Frontend', () => {
           }
         }, width)
         expect(dimensions.titleWidth).toBeGreaterThanOrEqual(width < 672 ? width - 40 : 200)
+        expect(dimensions.imageTop).toBeGreaterThanOrEqual(0)
+        expect(dimensions.imageBottom).toBeLessThanOrEqual(0)
         expect(dimensions.linkLeft).toBeGreaterThanOrEqual(0)
         expect(dimensions.linkRight).toBeLessThanOrEqual(width)
         expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
@@ -249,6 +274,7 @@ test.describe('Frontend', () => {
           context: { disableRevalidate: true },
         })
       await payload.delete({ collection: 'products', id: product.id })
+      if (mediaID !== undefined) await payload.delete({ collection: 'media', id: mediaID })
     }
   })
 

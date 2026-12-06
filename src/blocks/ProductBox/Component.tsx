@@ -27,8 +27,9 @@ export const ProductBoxBlock: React.FC<Props> = ({ product }) => {
             <Media
               resource={product.image}
               className="h-full min-w-0 w-full"
+              pictureClassName="h-full"
               size="(max-width: 639px) 100vw, 9rem"
-              imgClassName="block h-auto max-h-full max-w-full min-w-0 w-full object-contain"
+              imgClassName="block h-full max-w-full min-w-0 w-full object-contain"
             />
           ) : (
             <span aria-hidden="true" className="tile-letter select-none text-[5rem]">
