@@ -89,7 +89,12 @@ jobs:
           node -e "console.log('vitest environment: node')"
 
       - name: Run integration tests
-        run: pnpm test:int
+        run: pnpm test:int tests/int
+
+      - name: Run unit tests
+        run: pnpm test:int tests/unit
+        env:
+          NODE_ENV: test
 
       - name: Build application
         run: pnpm build
