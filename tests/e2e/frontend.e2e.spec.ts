@@ -266,6 +266,15 @@ test.describe('Frontend', () => {
       expect(normal.decoration).toBe('none')
       await link.hover()
       expect(await linkStyle()).toEqual(hovered)
+      const inlineImage = await card.evaluate((element) => {
+        element.style.width = '350px'
+        const img = element.querySelector('img')!.getBoundingClientRect()
+        const box = element.firstElementChild!.firstElementChild!.getBoundingClientRect()
+        const title = element.querySelector('h3')!.getBoundingClientRect()
+        return { imageBottom: img.bottom, boxBottom: box.bottom, titleTop: title.top }
+      })
+      expect(inlineImage.imageBottom).toBeLessThanOrEqual(inlineImage.boxBottom)
+      expect(inlineImage.imageBottom).toBeLessThanOrEqual(inlineImage.titleTop)
     } finally {
       if (postID !== undefined)
         await payload.delete({
