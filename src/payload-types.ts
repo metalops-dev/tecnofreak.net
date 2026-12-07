@@ -469,6 +469,10 @@ export interface Product {
   rating?: number | null;
   image?: (number | null) | Media;
   /**
+   * Descripción breve para la página de productos.
+   */
+  description?: string | null;
+  /**
    * Puntos clave, uno por línea
    */
   features?: string | null;
@@ -1454,6 +1458,7 @@ export interface ProductsSelect<T extends boolean = true> {
   price?: T;
   rating?: T;
   image?: T;
+  description?: T;
   features?: T;
   updatedAt?: T;
   createdAt?: T;
