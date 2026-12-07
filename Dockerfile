@@ -1,5 +1,5 @@
 # Next.js is built in CI; the compiled .next directory is supplied as build context.
-FROM node:26.13.1-bookworm-slim AS base
+FROM node:26.14.0-bookworm-slim AS base
 WORKDIR /app
 
 FROM base AS dependencies
