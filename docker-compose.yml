@@ -10,7 +10,7 @@ services:
       - node_modules:/home/node/app/node_modules
       - next_cache:/home/node/app/.next
     working_dir: /home/node/app/
-    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm dev"
+    command: sh -c "npm install -g pnpm@12.0.0 && pnpm install --frozen-lockfile && pnpm dev"
     depends_on:
       - postgres
     env_file:
