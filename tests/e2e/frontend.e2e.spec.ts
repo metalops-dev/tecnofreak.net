@@ -140,7 +140,12 @@ test.describe('Frontend', () => {
     const id = randomUUID()
     const product = await payload.create({
       collection: 'products',
-      data: { title: 'Auriculares inalámbricos de prueba', asin: `E2E${id}`, price: '94,99 €' },
+      data: {
+        title: 'Auriculares inalámbricos de prueba',
+        asin: `E2E${id}`,
+        price: '94,99 €',
+        features: 'Sonido de alta calidad\nConexión inalámbrica',
+      },
     })
     let postID: number | undefined
     let mediaID: number | undefined
@@ -178,6 +183,11 @@ test.describe('Frontend', () => {
                   indent: 0,
                   version: 1,
                   children: [{ type: 'text', text: 'Test content.', version: 1 }],
+                },
+                {
+                  type: 'block',
+                  version: 2,
+                  fields: { blockType: 'productBox', product: product.id },
                 },
                 {
                   type: 'block',
@@ -259,6 +269,61 @@ test.describe('Frontend', () => {
       expect(Math.abs(mobile.outerWidth - mobile.innerWidth)).toBeLessThan(1)
       await page.setViewportSize({ width: 1280, height: 900 })
       const card = page.locator('section[aria-label="Productos destacados"] article').first()
+      const inlineCard = page.locator('.payload-richtext article.not-prose').first()
+      await expect(inlineCard).toBeVisible()
+      await inlineCard.locator('img').scrollIntoViewIfNeeded()
+      await expect
+        .poll(() =>
+          inlineCard.locator('img').evaluate((img: HTMLImageElement) => img.naturalHeight),
+        )
+        .toBeGreaterThan(0)
+      const inspectCard = (locator: typeof card, width: number) =>
+        locator.evaluate((element, width) => {
+          element.style.width = `${width}px`
+          const title = element.querySelector('h3')!
+          const list = element.querySelector('ul')!
+          const image = element.querySelector('img')!.getBoundingClientRect()
+          const imageBox = element.firstElementChild!.firstElementChild!.getBoundingClientRect()
+          const link = element.querySelector('a')!.getBoundingClientRect()
+          const card = element.getBoundingClientRect()
+          return {
+            imageTop: image.top - imageBox.top,
+            imageBottom: image.bottom - imageBox.bottom,
+            titleTop: title.getBoundingClientRect().top - image.bottom,
+            titleMargin: getComputedStyle(title).marginTop,
+            titleSize: getComputedStyle(title).fontSize,
+            listPadding: getComputedStyle(list).paddingLeft,
+            listStyle: getComputedStyle(list).listStyleType,
+            featureColor: getComputedStyle(list.querySelector('li')!).color,
+            linkLeft: link.left - card.left,
+            linkRight: link.right - card.left,
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+          }
+        }, width)
+      for (const width of [200, 350, 512, 672]) {
+        const inline = await inspectCard(inlineCard, width)
+        const featured = await inspectCard(card, width)
+        expect(inline.imageTop).toBeGreaterThanOrEqual(0)
+        expect(inline.imageBottom).toBeLessThanOrEqual(0)
+        if (width < 672) expect(inline.titleTop).toBeGreaterThanOrEqual(0)
+        expect(inline.linkLeft).toBeGreaterThanOrEqual(0)
+        expect(inline.linkRight).toBeLessThanOrEqual(width)
+        expect(inline.scrollWidth).toBeLessThanOrEqual(inline.clientWidth)
+        expect({
+          margin: inline.titleMargin,
+          size: inline.titleSize,
+          padding: inline.listPadding,
+          list: inline.listStyle,
+          color: inline.featureColor,
+        }).toEqual({
+          margin: featured.titleMargin,
+          size: featured.titleSize,
+          padding: featured.listPadding,
+          list: featured.listStyle,
+          color: featured.featureColor,
+        })
+      }
       const image = card.locator('img')
       await image.scrollIntoViewIfNeeded()
       await expect
