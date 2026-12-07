@@ -179,6 +179,22 @@ test.describe('Frontend', () => {
                   version: 1,
                   children: [{ type: 'text', text: 'Test content.', version: 1 }],
                 },
+                {
+                  type: 'block',
+                  version: 2,
+                  fields: {
+                    blockType: 'imageGallery',
+                    images: [{ image: media.id, url: 'https://example.com' }],
+                  },
+                },
+                {
+                  type: 'block',
+                  version: 2,
+                  fields: {
+                    blockType: 'imageGallery',
+                    images: [{ image: media.id }, { image: media.id }],
+                  },
+                },
               ],
             },
           },
@@ -212,6 +228,36 @@ test.describe('Frontend', () => {
         expect(dimensions.linkRight).toBeLessThanOrEqual(dimensions.right)
         expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth)
       }
+      const galleries = page.locator('.payload-richtext .not-prose.grid')
+      await expect(galleries).toHaveCount(2)
+      const singleGallery = galleries.nth(0)
+      await expect(singleGallery.locator('a')).toHaveAttribute('href', 'https://example.com')
+      const single = await singleGallery.evaluate((gallery) => {
+        const outer = gallery.getBoundingClientRect()
+        const inner = gallery.firstElementChild!.getBoundingClientRect()
+        return { leftGap: inner.left - outer.left, rightGap: outer.right - inner.right }
+      })
+      expect(single.leftGap).toBeGreaterThan(0)
+      expect(Math.abs(single.leftGap - single.rightGap)).toBeLessThan(1)
+      const multiple = await galleries.nth(1).evaluate((gallery) => {
+        const [first, second] = [...gallery.children].map((child) => child.getBoundingClientRect())
+        return {
+          firstTop: first.top,
+          secondTop: second.top,
+          firstRight: first.right,
+          secondLeft: second.left,
+        }
+      })
+      expect(multiple.firstTop).toBe(multiple.secondTop)
+      expect(multiple.secondLeft).toBeGreaterThan(multiple.firstRight)
+      await page.setViewportSize({ width: 375, height: 900 })
+      const mobile = await singleGallery.evaluate((gallery) => {
+        const outer = gallery.getBoundingClientRect()
+        const inner = gallery.firstElementChild!.getBoundingClientRect()
+        return { outerWidth: outer.width, innerWidth: inner.width }
+      })
+      expect(Math.abs(mobile.outerWidth - mobile.innerWidth)).toBeLessThan(1)
+      await page.setViewportSize({ width: 1280, height: 900 })
       const card = page.locator('section[aria-label="Productos destacados"] article').first()
       const image = card.locator('img')
       await image.scrollIntoViewIfNeeded()
