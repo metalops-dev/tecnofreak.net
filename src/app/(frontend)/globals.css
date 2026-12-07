@@ -331,21 +331,21 @@
 	color: var(--color-ink);
 }
 /* Neutraliza el gris por defecto de @tailwindcss/typography */
-.prose p,
-.prose li,
-.prose td,
-.prose dt,
-.prose dd,
-.prose strong {
+.prose p:not(:where(.not-prose, .not-prose *)),
+.prose li:not(:where(.not-prose, .not-prose *)),
+.prose td:not(:where(.not-prose, .not-prose *)),
+.prose dt:not(:where(.not-prose, .not-prose *)),
+.prose dd:not(:where(.not-prose, .not-prose *)),
+.prose strong:not(:where(.not-prose, .not-prose *)) {
 	color: var(--color-ink);
 }
-.prose > * + * {
+.prose > * + *:not(:where(.not-prose, .not-prose *)) {
 	margin-top: 1.25em;
 }
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4 {
+.prose h1:not(:where(.not-prose, .not-prose *)),
+.prose h2:not(:where(.not-prose, .not-prose *)),
+.prose h3:not(:where(.not-prose, .not-prose *)),
+.prose h4:not(:where(.not-prose, .not-prose *)) {
 	font-family: var(--font-display);
 	font-weight: 700;
 	letter-spacing: -0.01em;
@@ -353,10 +353,10 @@
 	margin-top: 2em;
 	color: var(--color-ink);
 }
-.prose h2 {
+.prose h2:not(:where(.not-prose, .not-prose *)) {
 	font-size: 1.6rem;
 }
-.prose h3 {
+.prose h3:not(:where(.not-prose, .not-prose *)) {
 	font-size: 1.3rem;
 }
 .prose a:not(:where(.not-prose *)) {
@@ -370,37 +370,37 @@
 .prose a:not(:where(.not-prose *)):hover {
 	color: var(--color-teal);
 }
-.prose ul,
-.prose ol {
+.prose ul:not(:where(.not-prose, .not-prose *)),
+.prose ol:not(:where(.not-prose, .not-prose *)) {
 	padding-left: 1.4em;
 }
-.prose ul {
+.prose ul:not(:where(.not-prose, .not-prose *)) {
 	list-style: disc;
 }
-.prose ol {
+.prose ol:not(:where(.not-prose, .not-prose *)) {
 	list-style: decimal;
 }
-.prose li + li {
+.prose li + li:not(:where(.not-prose, .not-prose *)) {
 	margin-top: 0.4em;
 }
-.prose img {
+.prose img:not(:where(.not-prose, .not-prose *)) {
 	width: 100%;
 	height: auto;
 	border: 1px solid var(--color-rule);
 }
-.prose blockquote {
+.prose blockquote:not(:where(.not-prose, .not-prose *)) {
 	border-left: 2px solid var(--color-teal);
 	padding-left: 1.25em;
 	color: var(--color-fog);
 }
-.prose code {
+.prose code:not(:where(.not-prose, .not-prose *)) {
 	font-family: var(--font-mono);
 	font-size: 0.85em;
 	background: var(--color-paper-2);
 	border: 1px solid var(--color-rule);
 	padding: 0.1em 0.35em;
 }
-.prose pre {
+.prose pre:not(:where(.not-prose, .not-prose *)) {
 	background: var(--color-paper-2);
 	border: 1px solid var(--color-rule);
 	padding: 1em 1.25em;
@@ -408,13 +408,13 @@
 	font-size: 0.875rem;
 	line-height: 1.6;
 }
-.prose pre code {
+.prose pre code:not(:where(.not-prose, .not-prose *)) {
 	background: none;
 	border: 0;
 	padding: 0;
 	font-size: inherit;
 }
-.prose hr {
+.prose hr:not(:where(.not-prose, .not-prose *)) {
 	border: 0;
 	border-top: 1px solid var(--color-rule);
 }
