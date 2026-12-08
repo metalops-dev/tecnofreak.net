@@ -1,7 +1,7 @@
 'use client'
 
 import type React from 'react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Media } from '@/components/Media'
 import type { Product } from '@/payload-types'
@@ -36,6 +36,9 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
   const [query, setQuery] = useState('')
   const [brand, setBrand] = useState('')
   const [category, setCategory] = useState('')
+  const [sort, setSort] = useState('name-asc')
+  const [visible, setVisible] = useState(12)
+  const loadMoreRef = useRef<HTMLButtonElement>(null)
   const brands = [
     ...new Map(
       products.flatMap((product) => {
@@ -56,16 +59,40 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('es')
-    return products.filter((product) => {
-      const categoryId =
-        typeof product.category === 'object' ? product.category?.id : product.category
-      return (
-        `${product.title} ${product.brand ?? ''}`.toLocaleLowerCase('es').includes(q) &&
-        (!brand || product.brand?.trim().toLocaleLowerCase('es') === brand) &&
-        (!category || String(categoryId) === category)
-      )
-    })
-  }, [products, query, brand, category])
+    return products
+      .filter((product) => {
+        const categoryId =
+          typeof product.category === 'object' ? product.category?.id : product.category
+        return (
+          `${product.title} ${product.brand ?? ''}`.toLocaleLowerCase('es').includes(q) &&
+          (!brand || product.brand?.trim().toLocaleLowerCase('es') === brand) &&
+          (!category || String(categoryId) === category)
+        )
+      })
+      .sort((a, b) => {
+        if (sort === 'newest')
+          return (
+            (b.createdAt || '').localeCompare(a.createdAt || '') ||
+            a.title.localeCompare(b.title, 'es')
+          )
+        return sort === 'name-desc'
+          ? b.title.localeCompare(a.title, 'es')
+          : a.title.localeCompare(b.title, 'es')
+      })
+  }, [products, query, brand, category, sort])
+
+  useEffect(() => {
+    const button = loadMoreRef.current
+    if (!button || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setVisible((count) => count + 12)
+      },
+      { rootMargin: '200px' },
+    )
+    observer.observe(button)
+    return () => observer.disconnect()
+  }, [visible, filtered])
 
   return (
     <section aria-label="Explorar productos" className="mt-10">
@@ -82,18 +109,24 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
           {filtered.length} {filtered.length === 1 ? 'producto' : 'productos'}
         </p>
       </div>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_12rem]">
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_12rem_12rem]">
         <input
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value)
+            setVisible(12)
+          }}
           placeholder="Buscar productos o marcas…"
           aria-label="Buscar productos"
           className="min-h-11 min-w-0 rounded-lg border border-rule bg-white px-4 text-sm text-ink placeholder:text-fog focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:col-span-2 lg:col-span-1"
         />
         <select
           value={category}
-          onChange={(event) => setCategory(event.target.value)}
+          onChange={(event) => {
+            setCategory(event.target.value)
+            setVisible(12)
+          }}
           aria-label="Filtrar por categoría"
           className="min-h-11 min-w-0 rounded-lg border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
@@ -106,7 +139,10 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
         </select>
         <select
           value={brand}
-          onChange={(event) => setBrand(event.target.value)}
+          onChange={(event) => {
+            setBrand(event.target.value)
+            setVisible(12)
+          }}
           aria-label="Filtrar por marca"
           className="min-h-11 min-w-0 rounded-lg border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
@@ -117,11 +153,24 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
             </option>
           ))}
         </select>
+        <select
+          value={sort}
+          onChange={(event) => {
+            setSort(event.target.value)
+            setVisible(12)
+          }}
+          aria-label="Ordenar productos"
+          className="min-h-11 min-w-0 rounded-lg border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        >
+          <option value="name-asc">Nombre: A a Z</option>
+          <option value="name-desc">Nombre: Z a A</option>
+          <option value="newest">Más recientes</option>
+        </select>
       </div>
 
       {filtered.length ? (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((product) => {
+          {filtered.slice(0, visible).map((product) => {
             const description =
               product.description?.trim() ||
               product.features
@@ -178,12 +227,23 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
               setQuery('')
               setBrand('')
               setCategory('')
+              setVisible(12)
             }}
             className="mt-4 min-h-11 text-sm font-semibold text-teal underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
           >
             Limpiar filtros
           </button>
         </div>
+      )}
+      {visible < filtered.length && (
+        <button
+          ref={loadMoreRef}
+          type="button"
+          onClick={() => setVisible((count) => count + 12)}
+          className="mt-8 min-h-11 w-full rounded-lg border border-rule bg-white px-4 text-sm font-semibold text-ink hover:border-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        >
+          Cargar más productos
+        </button>
       )}
     </section>
   )
