@@ -51,6 +51,62 @@ describe('ProductsExplorer', () => {
     expect(within(cards[0]).queryByTestId('product-image')).toBeNull()
   })
 
+  it('sorts by name and creation date', () => {
+    const dated = products.map((product, index) => ({
+      ...product,
+      createdAt: `2024-01-0${index + 1}T00:00:00Z`,
+    }))
+    render(<ProductsExplorer products={dated} />)
+    const sort = screen.getByRole('combobox', { name: 'Ordenar productos' })
+    fireEvent.change(sort, { target: { value: 'name-desc' } })
+    expect(within(screen.getAllByRole('article')[0]).getByText('Pedalera')).toBeTruthy()
+    fireEvent.change(sort, { target: { value: 'newest' } })
+    expect(within(screen.getAllByRole('article')[0]).getByText('Pedalera')).toBeTruthy()
+    expect(within(screen.getAllByRole('article')[1]).getByText('Juego de aventuras')).toBeTruthy()
+  })
+
+  it('loads more on intersection and resets when filtering', () => {
+    let intersect: IntersectionObserverCallback = () => {}
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          intersect = callback
+        }
+        observe() {}
+        disconnect = disconnect
+      },
+    )
+    try {
+      const many = Array.from({ length: 25 }, (_, index) => ({
+        ...products[0],
+        id: index + 1,
+        title: `Producto ${String(index).padStart(2, '0')}`,
+      }))
+      render(<ProductsExplorer products={many} />)
+      expect(screen.getAllByRole('article')).toHaveLength(12)
+      fireEvent.click(screen.getByRole('button', { name: 'Cargar más productos' }))
+      expect(screen.getAllByRole('article')).toHaveLength(24)
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar productos' }), {
+        target: { value: 'Producto' },
+      })
+      expect(screen.getAllByRole('article')).toHaveLength(12)
+      // Trigger the same callback the browser invokes when the sentinel enters view.
+      fireEvent(window, new Event('scroll'))
+      React.act(() =>
+        intersect(
+          [{ isIntersecting: true } as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        ),
+      )
+      expect(screen.getAllByRole('article')).toHaveLength(24)
+      expect(disconnect).toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('filters brands case-insensitively and resets combined filters', () => {
     render(<ProductsExplorer products={products} />)
     const brand = screen.getByRole('combobox', { name: 'Filtrar por marca' })
