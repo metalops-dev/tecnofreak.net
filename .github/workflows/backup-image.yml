@@ -75,7 +75,7 @@ jobs:
           docker run --rm -v "$root/repository:/repository" -v "$root/password:/password:ro" \
             -v "$root/restore:/restore" -e RESTIC_REPOSITORY=/repository \
             -e RESTIC_PASSWORD_FILE=/password --entrypoint restic "$image" restore latest --target /restore
-          test -s "$root/restore/tmp/tecnofreak-backup/database.dump"
+          sudo test -s "$root/restore/tmp/tecnofreak-backup/database.dump"
           cmp "$root/media/example.txt" "$root/restore/media/example.txt"
       - name: Publish tested backup image
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
