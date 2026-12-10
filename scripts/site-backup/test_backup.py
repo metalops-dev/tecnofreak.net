@@ -29,6 +29,7 @@ class BackupTest(unittest.TestCase):
             env = os.environ | {
                 "PATH": f"{bin_dir}:{os.environ['PATH']}",
                 "PGPASSWORD": "test",
+                "RESTIC_PASSWORD": "test-key",
                 "LOG": str(log),
                 "FAIL": failure,
             }

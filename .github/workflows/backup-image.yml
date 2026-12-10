@@ -70,8 +70,7 @@ jobs:
             --entrypoint restic "$image" init
           docker run --rm --network host --add-host db:127.0.0.1 \
             -v "$root/media:/media:ro" -v "$root/repository:/repository" \
-            -v "$root/password:/run/secrets/restic-password:ro" \
-            -e PGPASSWORD=test-password "$image"
+            -e RESTIC_PASSWORD=test-key -e PGPASSWORD=test-password "$image"
           docker run --rm -v "$root/repository:/repository" -v "$root/password:/password:ro" \
             -v "$root/restore:/restore" -e RESTIC_REPOSITORY=/repository \
             -e RESTIC_PASSWORD_FILE=/password --entrypoint restic "$image" restore latest --target /restore

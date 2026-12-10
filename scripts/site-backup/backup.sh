@@ -3,8 +3,9 @@ set -Eeuo pipefail
 umask 077
 
 : "${PGPASSWORD:?Set the database password}"
+: "${RESTIC_PASSWORD:?Set the Restic password}"
 export PGHOST=db PGPORT=5432 PGUSER=postgres PGDATABASE=tecnofreak PGPASSWORD
-export RESTIC_REPOSITORY=/repository RESTIC_PASSWORD_FILE=/run/secrets/restic-password
+export RESTIC_REPOSITORY=/repository RESTIC_PASSWORD
 export TZ=Europe/Madrid
 
 staging=/tmp/tecnofreak-backup
