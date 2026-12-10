@@ -1,9 +1,4 @@
 strictDepBuilds: false
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - unrs-resolver
-  - workerd
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true
   unrs-resolver: set this to true or false
