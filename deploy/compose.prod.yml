@@ -45,7 +45,7 @@ services:
       - cms_internal
 
   next-cache-init:
-    image: alpine:3.24
+    image: alpine:3.25
     command: ["sh", "-c", "mkdir -p /cache/images && chown -R 1000:1000 /cache"]
     user: "0:0"
     volumes:
