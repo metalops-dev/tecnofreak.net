@@ -1,0 +1,84 @@
+name: Backup image
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/site-backup/**'
+      - '.github/workflows/backup-image.yml'
+      - '.dockerignore'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/site-backup/**'
+      - '.github/workflows/backup-image.yml'
+      - '.dockerignore'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  backup-image:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-password
+          POSTGRES_DB: tecnofreak
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Test backup failure handling
+        run: python3 scripts/site-backup/test_backup.py
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build backup image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: scripts/site-backup/Dockerfile
+          load: true
+          push: false
+          tags: |
+            ghcr.io/${{ github.repository }}-backup:latest
+            ghcr.io/${{ github.repository }}-backup:${{ github.sha }}
+      - name: Exercise backup and restore
+        run: |
+          set -eu
+          root="$(mktemp -d)"
+          trap 'sudo rm -rf "$root"' EXIT
+          mkdir "$root/media" "$root/repository" "$root/restore"
+          echo example > "$root/media/example.txt"
+          echo test-key > "$root/password"
+          image="ghcr.io/${{ github.repository }}-backup:${{ github.sha }}"
+          docker run --rm -v "$root/repository:/repository" -v "$root/password:/password:ro" \
+            -e RESTIC_REPOSITORY=/repository -e RESTIC_PASSWORD_FILE=/password \
+            --entrypoint restic "$image" init
+          docker run --rm --network host --add-host db:127.0.0.1 \
+            -v "$root/media:/media:ro" -v "$root/repository:/repository" \
+            -v "$root/password:/run/secrets/restic-password:ro" \
+            -e PGPASSWORD=test-password "$image"
+          docker run --rm -v "$root/repository:/repository" -v "$root/password:/password:ro" \
+            -v "$root/restore:/restore" -e RESTIC_REPOSITORY=/repository \
+            -e RESTIC_PASSWORD_FILE=/password --entrypoint restic "$image" restore latest --target /restore
+          sudo test -s "$root/restore/tmp/tecnofreak-backup/database.dump"
+          cmp "$root/media/example.txt" "$root/restore/media/example.txt"
+      - name: Publish tested backup image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker push ghcr.io/${{ github.repository }}-backup:${{ github.sha }}
+          docker push ghcr.io/${{ github.repository }}-backup:latest
