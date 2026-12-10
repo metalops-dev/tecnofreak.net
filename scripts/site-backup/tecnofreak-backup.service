@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up Tecnofreak database and media
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/tecnofreak-backup/config
+ExecStart=/opt/tecnofreak-backup/backup.sh
+UMask=0077
