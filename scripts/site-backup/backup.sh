@@ -2,37 +2,27 @@
 set -Eeuo pipefail
 umask 077
 
-: "${COMPOSE_FILE:?Set COMPOSE_FILE to the production compose.yaml}"
-: "${RESTIC_REPOSITORY:?Set RESTIC_REPOSITORY}"
-: "${RESTIC_PASSWORD_FILE:?Set RESTIC_PASSWORD_FILE}"
-export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE
+: "${PGPASSWORD:?Set the database password}"
+export PGHOST=db PGPORT=5432 PGUSER=postgres PGDATABASE=tecnofreak PGPASSWORD
+export RESTIC_REPOSITORY=/repository RESTIC_PASSWORD_FILE=/run/secrets/restic-password
 export TZ=Europe/Madrid
 
-media=/mnt/tecnofreak/media_data
-state=/var/lib/tecnofreak-backup
-mkdir -p "$state"
-exec 9>"$state/backup.lock"
-flock -n 9 || { echo 'Backup already running' >&2; exit 1; }
-staging="$state/staging"
+staging=/tmp/tecnofreak-backup
 mkdir -p "$staging"
-trap 'rm -f "$staging/database.dump" "$staging/metadata.txt"' EXIT
+trap 'rm -rf "$staging"' EXIT
 
-[[ -d "$media" && -f "$COMPOSE_FILE" && -r "$RESTIC_PASSWORD_FILE" ]]
-compose=(docker compose -f "$COMPOSE_FILE")
-# Use the running database's own pg_dump and fail if its archive cannot be read.
-"${compose[@]}" exec -T db pg_dump -U postgres -d tecnofreak -Fc > "$staging/database.dump"
-"${compose[@]}" exec -T db pg_restore -l < "$staging/database.dump" > /dev/null
+# Fail before creating a snapshot if the dump is invalid.
+pg_dump -Fc > "$staging/database.dump"
+pg_restore -l < "$staging/database.dump" > /dev/null
 {
   printf 'Created: %s\n' "$(date -Is)"
   printf 'Database version: '
-  "${compose[@]}" exec -T db psql -U postgres -d tecnofreak -Atc 'SHOW server_version'
-  printf 'CMS image ID: '
-  docker inspect --format '{{.Image}}' "$("${compose[@]}" ps -q cms)"
+  psql -Atc 'SHOW server_version'
 } > "$staging/metadata.txt"
 
 # The dump and media are not atomic; writes during this run may cause mismatches.
-restic backup --tag tecnofreak "$staging" "$media"
+restic backup --host tecnofreak --tag tecnofreak "$staging" /media
 restic check
-# Filter by tag and source paths so unrelated snapshots are never pruned.
-restic forget --tag tecnofreak --path "$staging" --path "$media" \
+# Only apply retention to this job's snapshots, after a successful backup and check.
+restic forget --host tecnofreak --tag tecnofreak --path "$staging" --path /media \
   --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune

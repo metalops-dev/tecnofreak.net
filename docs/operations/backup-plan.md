@@ -20,7 +20,7 @@ The production deployment source of truth is the separate homelab repository: `v
 | Uploaded media | `/mnt/tecnofreak/media_data` mounted at `/app/public/media` | Back up uploads and generated image sizes |
 | Deployment | Compose files, initialization scripts and release process | Preserve actual production configuration and dependencies |
 | Secrets | Production environment and secret storage | Preserve securely and separately, including database/CMS secrets and backup encryption key |
-| Application version | Production container image | Record immutable image digest alongside each backup |
+| Application version | Production container image | Record the immutable image digest separately and retain a recoverable image |
 | Next.js image cache | `tecnofreak-next-cache` volume | Exclude: it can be regenerated |
 
 Identify existing backups, their owner, schedule, destination, retention and last successful restore before adding or replacing anything. Also record PostgreSQL version, hostname, media ownership and permissions, backup time and external restore dependencies. Never commit production secrets or backup archives to Git.
@@ -29,7 +29,7 @@ Identify existing backups, their owner, schedule, destination, retention and las
 
 1. **Schedule:** propose one run daily at 03:00 `Europe/Madrid` local time, subject to confirmation. Use the named time zone rather than a fixed GMT+1 offset so daylight saving is handled. Check the scheduler's behavior on clock changes.
 2. **Database:** create a consistent logical dump with `pg_dump`, using a client compatible with the server. Custom format supports inspection and selective restore with `pg_restore`. Capture required roles and grants or document how to recreate them securely. Dumps can contain personal data and password hashes.
-3. **Media and pairing:** capture the verified media directory, including generated sizes, together with the database dump and metadata as one dated backup set. Public access and editing remain enabled; the set is best effort, as noted above.
+3. **Media and pairing:** a one-shot Compose service captures the verified media directory, including generated sizes, together with the database dump and capture metadata as one dated backup set. A host systemd timer invokes the service; CI publishes its dedicated backup image. Public access and editing remain enabled; the set is best effort, as noted above.
 4. **Storage:** use a restricted dedicated directory on the server. An encrypted, deduplicating local restic repository is the proposed implementation; keep its encryption key and recovery instructions securely available independently of the server. Verify permissions, free space and the actual filesystem before choosing a path. A separate mounted disk is preferable if available but does not replace an off-site copy.
 5. **Retention:** start with 7 daily, 4 weekly and 6 monthly recovery points, subject to capacity and actual restic retention semantics. These are retention categories for daily runs, not three separate backup jobs; a snapshot may satisfy more than one category. Apply pruning only after a successful new backup and never delete the last successful set to make room.
 6. **Monitoring:** alert on failed and missed runs, failed integrity checks and low disk space; identify an alert recipient and owner. An incomplete or inaccessible set must not count as success. Ensure backup growth cannot fill the filesystem needed by PostgreSQL or the site.
@@ -53,7 +53,7 @@ Encryption protects contents, not availability: credentials that can delete back
 
 ## Isolated restore drill
 
-1. Select a backup set and verify its timestamp, integrity, application image digest and PostgreSQL compatibility.
+1. Select a backup set and verify its timestamp, integrity and PostgreSQL compatibility; obtain a compatible application image using the separately recorded digest.
 2. Obtain the encryption key and restore the database dump and media into **new, separate** storage locations.
 3. Create an isolated PostgreSQL instance, required roles and permissions, and a new database. Restore the dump and review errors; do not initialize or replace a production data directory.
 4. Start a compatible application image with restored media, appropriate secrets and isolated networking. Disable production email, analytics, scheduled jobs and other external side effects as appropriate.
