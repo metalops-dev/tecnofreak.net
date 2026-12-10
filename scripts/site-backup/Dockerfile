@@ -2,7 +2,9 @@ FROM postgres:18-alpine
 
 # Track packages from the same Alpine release as the PostgreSQL client image.
 # hadolint ignore=DL3018
-RUN apk add --no-cache bash restic tzdata
+RUN apk add --no-cache bash flock restic tzdata
+ENV TZ=Europe/Madrid
 COPY scripts/site-backup/backup.sh /usr/local/bin/tecnofreak-backup
+COPY scripts/site-backup/crontab /etc/crontabs/root
 RUN chmod 755 /usr/local/bin/tecnofreak-backup
-ENTRYPOINT ["/usr/local/bin/tecnofreak-backup"]
+ENTRYPOINT ["crond", "-f", "-l", "8"]

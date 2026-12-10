@@ -60,7 +60,7 @@ jobs:
         run: |
           set -eu
           root="$(mktemp -d)"
-          trap 'sudo rm -rf "$root"' EXIT
+          trap 'docker rm -f backup-scheduler-test >/dev/null 2>&1 || true; sudo rm -rf "$root"' EXIT
           mkdir "$root/media" "$root/repository" "$root/restore"
           echo example > "$root/media/example.txt"
           echo test-key > "$root/password"
@@ -68,9 +68,21 @@ jobs:
           docker run --rm -v "$root/repository:/repository" -v "$root/password:/password:ro" \
             -e RESTIC_REPOSITORY=/repository -e RESTIC_PASSWORD_FILE=/password \
             --entrypoint restic "$image" init
-          docker run --rm --network host --add-host db:127.0.0.1 \
+          docker run -d --name backup-scheduler-test --network host --add-host db:127.0.0.1 \
+            --cap-drop ALL --cap-add SETUID --cap-add SETGID --security-opt no-new-privileges \
             -v "$root/media:/media:ro" -v "$root/repository:/repository" \
-            -e RESTIC_PASSWORD=test-key -e PGPASSWORD=test-password "$image"
+            -e RESTIC_PASSWORD=test-key -e PGPASSWORD=test-password --entrypoint sh "$image" \
+            -c "sed -i 's/^0 3 /\* \* /' /etc/crontabs/root; exec crond -f -l 8"
+          complete=false
+          for i in $(seq 1 60); do
+            if docker logs backup-scheduler-test 2>&1 | grep -q 'Timestamps shown in Europe/Madrid'; then
+              complete=true
+              break
+            fi
+            sleep 2
+          done
+          docker logs backup-scheduler-test
+          test "$complete" = true
           docker run --rm -v "$root/repository:/repository" -v "$root/password:/password:ro" \
             -v "$root/restore:/restore" -e RESTIC_REPOSITORY=/repository \
             -e RESTIC_PASSWORD_FILE=/password --entrypoint restic "$image" restore latest --target /restore

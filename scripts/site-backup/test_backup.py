@@ -6,6 +6,13 @@ import unittest
 
 
 class BackupTest(unittest.TestCase):
+    def test_schedule_uses_madrid_3am_and_prevents_overlap(self):
+        schedule = Path(__file__).with_name("crontab").read_text().strip()
+        self.assertTrue(schedule.startswith("0 3 * * * flock -n "))
+        self.assertIn("/usr/local/bin/tecnofreak-backup", schedule)
+        dockerfile = Path(__file__).with_name("Dockerfile").read_text()
+        self.assertIn("ENV TZ=Europe/Madrid", dockerfile)
+
     def run_backup(self, failure=""):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

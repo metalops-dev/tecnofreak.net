@@ -1,0 +1,1 @@
+0 3 * * * flock -n /tmp/tecnofreak-backup.lock /usr/local/bin/tecnofreak-backup >> /proc/1/fd/1 2>&1
