@@ -1,11 +1,29 @@
 import { describe, expect, it } from 'vitest'
-import { generateMeta } from '@/utilities/generateMeta'
+import { generateMeta, generatePostMeta } from '@/utilities/generateMeta'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import type { Media, Post } from '@/payload-types'
 
 const media = (url: string, og?: string) => ({ url, sizes: { og: { url: og } } }) as Media
 
 describe('social metadata', () => {
+  it('uses a versioned generated image for posts on Open Graph and Twitter', async () => {
+    const post = {
+      title: 'Artículo',
+      slug: 'artículo',
+      updatedAt: '2026-01-02T12:00:00.000Z',
+      meta: { image: media('/meta.jpg') },
+    } as Post
+    const metadata = await generatePostMeta(post)
+    const image = {
+      url: expect.stringMatching(/\/social-image\/art%C3%ADculo\?v=2026-01-02T12%3A00%3A00.000Z$/),
+      width: 1200,
+      height: 630,
+      alt: 'Artículo',
+    }
+    expect(metadata.openGraph).toMatchObject({ type: 'article', images: [image] })
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', images: [image] })
+  })
+
   it('uses the branded default image without overriding page-specific titles', async () => {
     expect(mergeOpenGraph()?.title).toBeUndefined()
     expect(mergeOpenGraph()?.description).toBeUndefined()
