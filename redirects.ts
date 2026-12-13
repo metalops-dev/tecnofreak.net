@@ -14,5 +14,9 @@ export const redirects: NextConfig["redirects"] = async () => {
 		source: "/:path((?!ie-incompatible.html$).*)", // all pages except the incompatibility page
 	};
 
-	return [internetExplorerRedirect];
+	return [
+		internetExplorerRedirect,
+		{ source: "/category/sony/ps5", destination: "/categorias/ps5", permanent: true },
+		{ source: "/category/nintendo/switch", destination: "/categorias/switch", permanent: true },
+	];
 };

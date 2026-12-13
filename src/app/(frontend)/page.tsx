@@ -94,6 +94,7 @@ export default async function HomePage() {
 					aria-label="Portada"
 					className="grid gap-x-8 gap-y-10 py-8 md:grid-cols-[7fr_5fr] md:items-start md:py-10"
 				>
+					<h1 className="sr-only">tecnofreak.net: noticias de tecnología</h1>
 					<PostCard post={featured} variant="lead" loading="eager" />
 					{secondary.length > 0 && (
 						<div className="grid content-start gap-5 md:border-l md:border-rule md:pl-8">

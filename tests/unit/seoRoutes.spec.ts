@@ -17,10 +17,27 @@ vi.mock('next-sitemap', () => ({
   getServerSideSitemap: (entries: unknown) => Response.json(entries),
 }))
 
+import { redirects } from '../../redirects'
 import { GET as robots } from '@/app/(frontend)/robots.txt/route'
 import { GET as sitemap } from '@/app/(frontend)/(sitemaps)/pages-sitemap.xml/route'
 
 describe('SEO routes', () => {
+  it('redirects legacy category links to their current category pages', async () => {
+    expect(await redirects!()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          source: '/category/sony/ps5',
+          destination: '/categorias/ps5',
+          permanent: true,
+        }),
+        expect.objectContaining({
+          source: '/category/nintendo/switch',
+          destination: '/categorias/switch',
+          permanent: true,
+        }),
+      ]),
+    )
+  })
   it('allows public media and search while keeping the API disallowed', async () => {
     const text = await robots().text()
     expect(text).toContain('Disallow: /api\nAllow: /api/media/file/')
