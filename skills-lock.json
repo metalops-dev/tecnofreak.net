@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "skills": {
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "ref": "skill-v4.9.1",
+      "commit": "acb4cfe14470b1fdf51e855431af618d936b7db8",
+      "sourceType": "github",
+      "skillPath": ".pi/skills/impeccable/SKILL.md",
+      "computedHash": "64d144fa0ff2a9fd251b3d39d1a99f4b67b4f8a1fd85c66e446e09c1e9c2b0a8"
+    }
+  }
+}
