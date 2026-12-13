@@ -39,10 +39,8 @@ export const generateMeta = async (args: {
     getImageURL(doc && 'heroImage' in doc ? doc.heroImage : undefined)
   const path = doc?.slug === 'home' ? '/' : typeof doc?.slug === 'string' ? `/${doc.slug}` : '/'
   const description =
-    doc?.meta?.description ||
-    (typeof doc?.title === 'string'
-      ? `${doc.title} en tecnofreak.net.`
-      : 'Noticias, análisis y opiniones sobre tecnología en español.')
+    doc?.meta?.description?.trim() ||
+    (doc ? null : 'Noticias, análisis y opiniones sobre tecnología en español.')
 
   const title = doc?.meta?.title ? doc.meta.title : doc?.title || 'tecnofreak.net'
 
@@ -50,7 +48,7 @@ export const generateMeta = async (args: {
     alternates: { canonical: path },
     description,
     openGraph: mergeOpenGraph({
-      description,
+      description: description ?? undefined,
       images: ogImage
         ? [
             {
