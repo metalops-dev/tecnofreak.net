@@ -16,6 +16,24 @@ afterEach(() => {
   find.mockReset()
 })
 
+it('keeps topic and guide links available on mobile', async () => {
+  find.mockImplementation(({ collection, limit }) => {
+    if (collection === 'categories' || limit === 0) return { docs: [] }
+    return {
+      docs: Array.from({ length: 5 }, (_, id) => ({
+        id,
+        title: `Noticia ${id}`,
+        slug: `noticia-${id}`,
+      })),
+      totalDocs: 5,
+    }
+  })
+  render(await HomePage())
+  const topics = screen.getByRole('heading', { name: 'Temas' })
+  expect(topics.closest('aside')?.className).not.toContain('hidden')
+  expect(screen.getByRole('heading', { name: 'Guías esenciales' })).toBeTruthy()
+})
+
 it.each([true, false])('renders one homepage heading when posts exist: %s', async (hasPosts) => {
   find.mockImplementation(({ collection, limit }) => {
     if (collection === 'categories' || limit === 0) return { docs: [] }

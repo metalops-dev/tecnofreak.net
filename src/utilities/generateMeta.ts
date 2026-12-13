@@ -24,7 +24,6 @@ export const generatePostMeta = async (post: Post): Promise<Metadata> => {
       images: [socialImage],
       type: 'article',
       publishedTime: post.publishedAt || undefined,
-      modifiedTime: post.updatedAt,
     },
   }
 }

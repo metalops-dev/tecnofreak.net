@@ -140,6 +140,7 @@ export default async function PostPage({ slug }: { slug: string }) {
     post.heroImage && typeof post.heroImage === 'object' && post.heroImage.url
       ? new URL(post.heroImage.url, siteURL).toString()
       : undefined
+  const authors = (post.populatedAuthors ?? []).map((author) => author.name?.trim()).filter(Boolean)
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -150,12 +151,8 @@ export default async function PostPage({ slug }: { slug: string }) {
         description: post.meta?.description || undefined,
         image: heroURL ? [heroURL] : undefined,
         datePublished: post.publishedAt || undefined,
-        dateModified: post.updatedAt,
         mainEntityOfPage: articleURL,
-        author: (post.populatedAuthors ?? []).map((author) => ({
-          '@type': 'Person',
-          name: author.name,
-        })),
+        author: authors.map((name) => ({ '@type': 'Person', name })),
         publisher: {
           '@type': 'Organization',
           name: 'tecnofreak.net',
@@ -196,11 +193,21 @@ export default async function PostPage({ slug }: { slug: string }) {
 
       <article className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
         <header>
-          <p className="kicker text-teal">Artículo</p>
+          <nav aria-label="Migas de pan" className="text-sm text-fog">
+            <Link href="/" className="hover:text-teal">
+              Inicio
+            </Link>
+            <span aria-hidden="true"> / </span>
+            <span aria-current="page">{post.title}</span>
+          </nav>
+          <p className="kicker mt-4 text-teal">Artículo</p>
           <h1 className="font-display mt-3 text-[clamp(1.9rem,4.5vw,3rem)] font-bold leading-[1.08] tracking-tight">
             {post.title}
           </h1>
           <div className="mt-5 border-b border-rule pb-5">
+            {authors.length > 0 && (
+              <p className="mb-2 text-sm text-fog">Por {authors.join(', ')}</p>
+            )}
             {post.publishedAt && (
               <time className="kicker mr-4 text-fog" dateTime={post.publishedAt}>
                 {formatDate(post.publishedAt)}

@@ -21,6 +21,7 @@ describe('social metadata', () => {
       alt: 'Artículo',
     }
     expect(metadata.openGraph).toMatchObject({ type: 'article', images: [image] })
+    expect(metadata.openGraph).not.toHaveProperty('modifiedTime')
     expect(metadata.twitter).toMatchObject({ card: 'summary_large_image', images: [image] })
   })
 
