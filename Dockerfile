@@ -1,10 +1,12 @@
+# syntax=docker/dockerfile:1
 # Next.js is built in CI; the compiled .next directory is supplied as build context.
 FROM node:26.15.0-bookworm-slim AS base
 WORKDIR /app
 
 FROM base AS dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN npm install -g pnpm@12.0.0 && pnpm install --frozen-lockfile --prod
+RUN --mount=type=cache,target=/pnpm/store \
+    npm install -g pnpm@12.28.0 && pnpm install --frozen-lockfile --prod --store-dir=/pnpm/store
 
 FROM base AS runtime
 ENV NODE_ENV=production

@@ -7,6 +7,16 @@ coverage
 tests
 media_data
 .env*
+.npmrc
+.netrc
+.pypirc
+*.pem
+*.key
+*.p12
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
 *.md
 .gitignore
 docker-compose.yml
