@@ -38,6 +38,19 @@ describe('social metadata', () => {
     expect(metadata.openGraph?.images).toEqual(mergeOpenGraph()?.images)
   })
 
+  it('uses editorial descriptions and omits generic descriptions for documents without one', async () => {
+    const doc = {
+      title: 'Artículo',
+      slug: 'articulo',
+      meta: { description: '  Descripción editorial.  ' },
+    }
+    expect(await generateMeta({ doc })).toMatchObject({ description: 'Descripción editorial.' })
+    const metadata = await generateMeta({ doc: { ...doc, meta: { description: '   ' } } })
+    expect(metadata.description).toBeNull()
+    expect(metadata.openGraph?.description).toBeUndefined()
+    expect(metadata.twitter?.description).toBeNull()
+  })
+
   it('prefers the SEO image over the article hero', async () => {
     const doc = {
       title: 'Artículo',
