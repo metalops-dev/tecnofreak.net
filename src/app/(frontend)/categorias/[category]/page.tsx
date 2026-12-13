@@ -190,9 +190,17 @@ export async function generateMetadata({
 }: Args): Promise<Metadata> {
 	const { category } = await paramsPromise;
 	const { all } = await searchParamsPromise;
+	const payload = await getPayload({ config: configPromise });
+	const result = await payload.find({
+		collection: "categories",
+		depth: 0,
+		limit: 1,
+		where: { slug: { equals: decodeURIComponent(category) } },
+	});
+	const title = result.docs[0]?.title ?? decodeURIComponent(category);
 	return {
-		title: `Categoría: ${decodeURIComponent(category)}`,
-		description: "Artículos de tecnofreak.net por categoría.",
+		title: `Categoría: ${title}`,
+		description: `Artículos de tecnofreak.net sobre ${title}.`,
 		alternates: { canonical: `/categorias/${encodeURIComponent(category)}` },
 		robots: all === "1" ? { index: false, follow: true } : undefined,
 	};

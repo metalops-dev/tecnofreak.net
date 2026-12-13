@@ -82,9 +82,17 @@ export async function generateMetadata({
 	params: paramsPromise,
 }: Args): Promise<Metadata> {
 	const { tag: tagSlug } = await paramsPromise;
+	const payload = await getPayload({ config: configPromise });
+	const result = await payload.find({
+		collection: "tags",
+		depth: 0,
+		limit: 1,
+		where: { slug: { equals: decodeURIComponent(tagSlug) } },
+	});
+	const title = result.docs[0]?.title ?? decodeURIComponent(tagSlug);
 	return {
-		title: `Etiqueta: ${decodeURIComponent(tagSlug)}`,
-		description: `Artículos etiquetados en tecnofreak.net`,
+		title: `Etiqueta: ${title}`,
+		description: `Artículos de tecnofreak.net etiquetados con ${title}.`,
 		alternates: { canonical: `/etiquetas/${encodeURIComponent(tagSlug)}` },
 	};
 }

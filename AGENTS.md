@@ -14,3 +14,9 @@ This repository has a generated `openwiki/` evidence index. It is optional just-
 Use the repository's documented maintenance process to refresh generated pages after source changes. Check its configuration and completed runs before relying on automatic updates. Do not hand-edit generated OpenWiki pages unless explicitly asked; prefer updating source code/docs and letting OpenWiki regenerate.
 
 <!-- OPENWIKI:END -->
+
+## Agent self-improvement
+
+- Update this file when work reveals a verified, durable repository-specific convention or pitfall that will help future tasks.
+- Keep additions concise and grounded in evidence; remove or correct guidance that becomes stale. Do not record secrets, personal data, transient task status, or speculation.
+- Keep these updates outside generated sections and separate from unrelated changes when practical. Follow existing safety and approval requirements.
