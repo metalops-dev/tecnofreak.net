@@ -108,7 +108,7 @@ export const metadata: Metadata = {
     default: 'tecnofreak.net | Blog de tecnología en español',
     template: '%s | tecnofreak.net',
   },
-  description: 'Noticias, análisis y opiniones sobre tecnología en español.',
+  description: 'Noticias y guías en español sobre software, audio, scene de consolas y tecnología.',
   openGraph: mergeOpenGraph(),
   twitter: {
     card: 'summary_large_image',

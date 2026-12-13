@@ -16,7 +16,7 @@ Inform and explain technology news, products, and trends to help readers underst
 
 ## Positioning
 
-tecnofreak.net is an independent Spanish-language technology blog covering news, gadget and software analysis, and opinions without noise or unnecessary jargon.
+tecnofreak.net is an independent Spanish-language technology publication for exploring, creating, and playing. Its coverage includes software and audio tools, the console scene, technology news, and practical guides.
 
 ## Operating Context
 

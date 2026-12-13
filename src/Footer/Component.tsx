@@ -17,7 +17,7 @@ export function Footer() {
             tecnofreak<span className="text-teal">.net</span>
           </p>
           <p className="mt-1 max-w-prose text-sm text-fog">
-            Tecnología explicada sin jerga innecesaria.
+            Tecnología para explorar, crear y jugar.
           </p>
         </div>
         <ul className="flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-sm m-0">

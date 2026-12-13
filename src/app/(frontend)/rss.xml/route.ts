@@ -46,7 +46,7 @@ export async function GET() {
   <channel>
     <title>tecnofreak.net</title>
     <link>${SITE_URL}</link>
-    <description>Noticias, análisis y opiniones sobre tecnología en español.</description>
+    <description>Noticias y guías en español sobre software, audio, scene de consolas y tecnología.</description>
     <language>es</language>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>
 ${items}
