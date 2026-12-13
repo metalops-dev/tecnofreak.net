@@ -93,7 +93,7 @@ gtag('config', 'G-DBZL4P68SP');`}
           />
 
           <Header />
-          {children}
+          <main>{children}</main>
           <Footer />
         </Providers>
       </body>
