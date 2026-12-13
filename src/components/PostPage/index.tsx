@@ -18,7 +18,7 @@ import { ShareButtons } from '@/components/ShareButtons'
 import type { Category, Post, Product, Tag } from '@/payload-types'
 import { articleAdPosition } from '@/utilities/articleAdPosition'
 import { formatDate } from '@/utilities/formatDate'
-import { generateMeta } from '@/utilities/generateMeta'
+import { generateMeta, generatePostMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
 
 function categoryPath(category: Category): Category[] {
@@ -352,18 +352,7 @@ export async function generatePostMetadata(slug: string): Promise<Metadata> {
   const decodedSlug = decodeURIComponent(slug)
   const post = await queryPostBySlug({ slug: decodedSlug })
 
-  const metadata = await generateMeta({ doc: post })
-  if (!post) return metadata
-
-  return {
-    ...metadata,
-    openGraph: {
-      ...metadata.openGraph,
-      type: 'article',
-      publishedTime: post.publishedAt || undefined,
-      modifiedTime: post.updatedAt,
-    },
-  }
+  return post ? generatePostMeta(post) : generateMeta({ doc: null })
 }
 
 const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {

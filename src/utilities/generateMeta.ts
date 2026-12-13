@@ -10,6 +10,25 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   return url ? new URL(url, getServerSideURL()).toString() : undefined
 }
 
+export const generatePostMeta = async (post: Post): Promise<Metadata> => {
+  const metadata = await generateMeta({ doc: post })
+  const image = new URL(`/social-image/${encodeURIComponent(post.slug)}`, getServerSideURL())
+  image.searchParams.set('v', post.updatedAt)
+  const socialImage = { url: image.toString(), width: 1200, height: 630, alt: post.title }
+
+  return {
+    ...metadata,
+    twitter: { ...metadata.twitter, images: [socialImage] },
+    openGraph: {
+      ...metadata.openGraph,
+      images: [socialImage],
+      type: 'article',
+      publishedTime: post.publishedAt || undefined,
+      modifiedTime: post.updatedAt,
+    },
+  }
+}
+
 export const generateMeta = async (args: {
   doc: Partial<Page> | Partial<Post> | null
 }): Promise<Metadata> => {
