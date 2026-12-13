@@ -2,7 +2,7 @@ import type { Metadata } from 'next/types'
 
 export const metadata: Metadata = {
   title: 'Acerca de',
-  description: 'Qué es tecnofreak.net y cómo está hecho.',
+  description: 'Conoce tecnofreak.net: tecnología en español para explorar, crear y jugar.',
   alternates: { canonical: '/acerca' },
 }
 
@@ -16,8 +16,9 @@ export default function Acerca() {
 
       <div className="prose mx-auto mt-8">
         <p>
-          tecnofreak.net es un blog independiente sobre tecnología en español: noticias del sector,
-          análisis de gadgets y software, y opiniones sin ruido ni jerga innecesaria.
+          tecnofreak.net es un medio independiente en español sobre tecnología para explorar, crear
+          y jugar. Publicamos noticias y guías sobre software y herramientas de audio, scene de
+          consolas y otros temas de tecnología.
         </p>
         <p>
           Si quieres seguir las novedades, suscríbete al <a href="/rss.xml">feed RSS</a>.
