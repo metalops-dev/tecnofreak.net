@@ -109,7 +109,7 @@ export default async function HomePage() {
       ) : (
         <section className="py-16 text-center">
           <h1 className="font-display text-3xl font-bold tracking-tight">Aún no hay artículos</h1>
-          <p className="mt-2 text-fog">Publica tu primer artículo desde el panel.</p>
+          <p className="mt-2 text-fog">Todavía no hay artículos publicados. Vuelve pronto.</p>
         </section>
       )}
 
@@ -118,7 +118,7 @@ export default async function HomePage() {
         <section aria-label="Últimas noticias" className="mt-6">
           <div className="grid gap-x-8 md:grid-cols-[7fr_5fr]">
             <div>
-              <h2 className="font-display border-b-2 border-teal pb-2 text-lg font-bold uppercase tracking-wide">
+              <h2 className="font-display border-b-2 border-teal pb-2 text-lg font-bold">
                 Últimas noticias
               </h2>
               <div className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -180,7 +180,7 @@ export default async function HomePage() {
                   Sigue todas las novedades en tu lector favorito.
                 </p>
                 <a href="/rss.xml" className="link-more mt-3 inline-block text-sm">
-                  Suscribirse
+                  Abrir el feed RSS
                 </a>
               </div>
             </aside>
