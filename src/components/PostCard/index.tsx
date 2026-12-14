@@ -74,7 +74,7 @@ export const PostCard: React.FC<{
             <Media
               resource={hero}
               className="absolute inset-0 h-full w-full"
-              imgClassName="absolute inset-0 h-full w-full object-cover"
+              imgClassName={`absolute inset-0 h-full w-full ${lead ? 'object-contain' : 'object-cover'}`}
               size={lead ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 768px) 30vw, 100vw'}
               loading={loading}
             />
