@@ -121,7 +121,7 @@ Cards use 16:9 imagery, teal category labels, bold headlines, muted descriptions
 
 ### Product rows
 
-The products directory uses a responsive grid of flat bordered cards with neutral image backgrounds, display-font titles, prices, and ink-colored affiliate buttons. Filters, a result count, and an affiliate disclosure accompany the grid.
+The products directory uses a responsive grid of flat bordered cards with neutral image backgrounds, display-font titles and ink-colored affiliate buttons linking to current prices. Filters, a result count, and an affiliate disclosure accompany the grid.
 
 ### Search results
 

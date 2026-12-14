@@ -197,16 +197,14 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
                     </p>
                   )}
                   <div className="mt-auto pt-6">
-                    <p className="font-display text-lg font-bold text-ink">
-                      {product.price?.trim() || 'Consultar precio'}
-                    </p>
                     <a
                       href={buildAmazonUrl(product.asin)}
                       target="_blank"
                       rel="sponsored nofollow noopener noreferrer"
                       className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                     >
-                      Ver en Amazon <ArrowUpRight aria-hidden="true" className="ml-2 h-4 w-4" />
+                      Ver precio en Amazon{' '}
+                      <ArrowUpRight aria-hidden="true" className="ml-2 h-4 w-4" />
                     </a>
                   </div>
                 </div>

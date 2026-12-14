@@ -43,9 +43,10 @@ describe('ProductsExplorer', () => {
     expect(within(cards[0]).getByText('Un sonido para cada partida.')).toBeTruthy()
     expect(within(cards[0]).queryByText('Primera característica')).toBeNull()
     expect(within(cards[1]).getByText('Juego para una persona')).toBeTruthy()
-    expect(within(cards[2]).getByText('Consultar precio')).toBeTruthy()
+    expect(within(cards[0]).queryByText('95 €')).toBeNull()
+    expect(within(cards[2]).getByRole('link', { name: 'Ver precio en Amazon' })).toBeTruthy()
     expect(
-      within(cards[0]).getByRole('link', { name: 'Ver en Amazon' }).getAttribute('href'),
+      within(cards[0]).getByRole('link', { name: 'Ver precio en Amazon' }).getAttribute('href'),
     ).toContain('/dp/ONE?tag=')
     fireEvent.error(within(cards[0]).getByTestId('product-image'))
     expect(within(cards[0]).queryByTestId('product-image')).toBeNull()
