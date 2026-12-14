@@ -41,7 +41,7 @@ export const generateMeta = async (args: {
     doc?.meta?.description?.trim() ||
     (doc ? null : 'Noticias, análisis y opiniones sobre tecnología en español.')
 
-  const title = doc?.meta?.title ? doc.meta.title : doc?.title || 'tecnofreak.net'
+  const title = doc?.meta?.title ? doc.meta.title : doc?.title || 'tecnofreak'
 
   return {
     alternates: { canonical: path },

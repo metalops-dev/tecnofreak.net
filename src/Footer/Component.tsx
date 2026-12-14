@@ -13,9 +13,7 @@ export function Footer() {
     <footer className="mt-16 border-t border-rule bg-paper-2">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-baseline md:justify-between">
         <div>
-          <p className="font-display text-lg font-bold leading-none tracking-tight">
-            tecnofreak<span className="text-teal">.net</span>
-          </p>
+          <p className="font-display text-lg font-bold leading-none tracking-tight">tecnofreak</p>
           <p className="mt-1 max-w-prose text-sm text-fog">
             Tecnología para explorar, crear y jugar.
           </p>
@@ -44,9 +42,7 @@ export function Footer() {
         </ul>
       </div>
       <div className="border-t border-rule">
-        <p className="kicker mx-auto max-w-6xl px-4 py-4 text-fog sm:px-6">
-          © {year} tecnofreak.net
-        </p>
+        <p className="kicker mx-auto max-w-6xl px-4 py-4 text-fog sm:px-6">© {year} tecnofreak</p>
       </div>
     </footer>
   )

@@ -29,7 +29,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       }}
     >
       <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, color: '#008b78' }}>
-        tecnofreak.net
+        tecnofreak
       </div>
       <div
         style={{ display: 'flex', width: 100, height: 8, background: '#008b78', marginTop: 38 }}

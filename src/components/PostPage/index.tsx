@@ -20,6 +20,7 @@ import { articleAdPosition } from '@/utilities/articleAdPosition'
 import { formatDate } from '@/utilities/formatDate'
 import { generateMeta, generatePostMeta } from '@/utilities/generateMeta'
 import { getServerSideURL } from '@/utilities/getURL'
+import { randomProducts } from '@/utilities/randomProducts'
 
 function categoryPath(category: Category): Category[] {
   const path: Category[] = []
@@ -130,8 +131,18 @@ export default async function PostPage({ slug }: { slug: string }) {
   }
 
   let affiliate: Product[] = []
-  if (Array.isArray(post.affiliateProducts))
-    affiliate = post.affiliateProducts.filter((p): p is Product => typeof p === 'object')
+  if (post.featuredProductMode === 'manual') {
+    if (Array.isArray(post.affiliateProducts))
+      affiliate = post.affiliateProducts.filter((p): p is Product => typeof p === 'object')
+  } else {
+    const products = await payload.find({
+      collection: 'products',
+      depth: 1,
+      limit: 0,
+      overrideAccess: false,
+    })
+    affiliate = randomProducts(products.docs)
+  }
   const hasInlineAffiliates =
     affiliate.length > 0 || JSON.stringify(post.content ?? {}).includes('"productBox"')
   const siteURL = getServerSideURL()
@@ -155,7 +166,7 @@ export default async function PostPage({ slug }: { slug: string }) {
         author: authors.map((name) => ({ '@type': 'Person', name })),
         publisher: {
           '@type': 'Organization',
-          name: 'tecnofreak.net',
+          name: 'tecnofreak',
         },
       },
       {
@@ -249,11 +260,10 @@ export default async function PostPage({ slug }: { slug: string }) {
         </header>
 
         {hero && (
-          <div className="mt-8 aspect-[16/9] overflow-hidden">
+          <div className="mt-8">
             <Media
               resource={hero}
-              className="h-full w-full"
-              imgClassName="h-full w-full object-cover"
+              className="w-full"
               loading="eager"
               priority
               size="(max-width: 768px) 100vw, 768px"
@@ -305,8 +315,8 @@ export default async function PostPage({ slug }: { slug: string }) {
 
         {hasInlineAffiliates && (
           <p className="kicker mt-8 text-fog">
-            Como afiliado de Amazon, tecnofreak.net percibe una comisión por las compras
-            cualificadas. Esto no afecta al precio que pagas.
+            Como afiliado de Amazon, tecnofreak percibe una comisión por las compras cualificadas.
+            Esto no afecta al precio que pagas.
           </p>
         )}
 

@@ -8,10 +8,10 @@ const defaultOpenGraph: Metadata['openGraph'] = {
       url: `${getServerSideURL()}/tecnofreak-social.jpg`,
       width: 1200,
       height: 630,
-      alt: 'tecnofreak.net: tecnología explicada sin jerga innecesaria',
+      alt: 'tecnofreak: tecnología explicada sin jerga innecesaria',
     },
   ],
-  siteName: 'tecnofreak.net',
+  siteName: 'tecnofreak',
 }
 
 export const mergeOpenGraph = (og?: Metadata['openGraph']): Metadata['openGraph'] => {

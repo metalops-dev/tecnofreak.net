@@ -180,6 +180,17 @@ export const Posts: CollectionConfig<'posts'> = {
               relationTo: 'tags',
             },
             {
+              name: 'featuredProductMode',
+              type: 'select',
+              label: 'Productos destacados',
+              defaultValue: 'random',
+              options: [
+                { label: 'Aleatorios', value: 'random' },
+                { label: 'Selección manual', value: 'manual' },
+              ],
+              admin: { position: 'sidebar' },
+            },
+            {
               name: 'affiliateProducts',
               type: 'relationship',
               relationTo: 'products',

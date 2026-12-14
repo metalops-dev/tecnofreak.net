@@ -55,7 +55,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const { pageNumber } = await paramsPromise
   return {
     title: `Todas las noticias | página ${pageNumber}`,
-    description: 'Archivo completo de artículos de tecnofreak.net, filtrable por año.',
+    description: 'Archivo completo de artículos de tecnofreak, filtrable por año.',
     alternates: { canonical: `/posts/page/${pageNumber}` },
   }
 }

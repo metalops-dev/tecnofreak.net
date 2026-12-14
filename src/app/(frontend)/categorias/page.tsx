@@ -43,14 +43,6 @@ export default async function Categorias() {
     }),
   ])
 
-  const counts = new Map<number, number>()
-  for (const post of posts.docs) {
-    for (const category of post.categories ?? []) {
-      const id = typeof category === 'object' ? category.id : category
-      if (typeof id === 'number') counts.set(id, (counts.get(id) ?? 0) + 1)
-    }
-  }
-
   const children = new Map<number, number[]>()
   for (const category of categories.docs) {
     const parent = parentID(category)
@@ -58,13 +50,17 @@ export default async function Categorias() {
   }
   const topLevelCategories = categories.docs.filter((category) => parentID(category) === null)
   const activeCategories = topLevelCategories
-    .map((category) => ({
-      category,
-      count: descendantIDs(category.id, children).reduce(
-        (total, id) => total + (counts.get(id) ?? 0),
-        0,
-      ),
-    }))
+    .map((category) => {
+      const ids = new Set(descendantIDs(category.id, children))
+      return {
+        category,
+        count: posts.docs.filter((post) =>
+          (post.categories ?? []).some((item) =>
+            ids.has(typeof item === 'object' ? item.id : item),
+          ),
+        ).length,
+      }
+    })
     .filter(({ count }) => count > 0)
 
   return (
@@ -123,7 +119,7 @@ export default async function Categorias() {
 export function generateMetadata(): Metadata {
   return {
     title: 'Categorías',
-    description: 'Explora los artículos de tecnofreak.net por categoría.',
+    description: 'Explora los artículos de tecnofreak por categoría.',
     alternates: { canonical: '/categorias' },
   }
 }

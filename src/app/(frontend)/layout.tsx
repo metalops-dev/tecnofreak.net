@@ -105,8 +105,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
   alternates: { canonical: '/' },
   title: {
-    default: 'tecnofreak.net | Blog de tecnología en español',
-    template: '%s | tecnofreak.net',
+    default: 'tecnofreak | Blog de tecnología en español',
+    template: '%s | tecnofreak',
   },
   description: 'Noticias y guías en español sobre software, audio, scene de consolas y tecnología.',
   openGraph: mergeOpenGraph(),

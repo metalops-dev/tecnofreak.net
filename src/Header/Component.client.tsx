@@ -35,7 +35,7 @@ export function HeaderClient() {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center">
           <span className="font-display text-xl font-bold leading-none tracking-tight">
-            tecnofreak<span className="text-teal">.net</span>
+            tecnofreak
           </span>
         </Link>
         {/* Desktop nav */}

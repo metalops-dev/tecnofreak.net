@@ -9,7 +9,7 @@ test.describe('Frontend', () => {
     const response = await page.goto('/')
     await expect(response).not.toBeNull()
     await expect(response?.status()).toBe(200)
-    await expect(page).toHaveTitle(/tecnofreak\.net/)
+    await expect(page).toHaveTitle('tecnofreak | Blog de tecnología en español')
   })
 
   test('preserves and safely updates the search query', async ({ page }) => {
@@ -167,6 +167,7 @@ test.describe('Frontend', () => {
         data: {
           title: 'E2E product card',
           slug: `e2e-product-${id}`,
+          featuredProductMode: 'manual',
           affiliateProducts: [product.id],
           content: {
             root: {

@@ -255,6 +255,7 @@ export interface Post {
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
   tags?: (number | Tag)[] | null;
+  featuredProductMode?: ('random' | 'manual') | null;
   /**
    * Se muestran como tarjetas «Productos destacados» al final del artículo.
    */
@@ -1298,6 +1299,7 @@ export interface PostsSelect<T extends boolean = true> {
   relatedPosts?: T;
   categories?: T;
   tags?: T;
+  featuredProductMode?: T;
   affiliateProducts?: T;
   meta?:
     | T
