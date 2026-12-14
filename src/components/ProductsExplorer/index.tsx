@@ -10,7 +10,7 @@ import { buildAmazonUrl } from '@/utilities/amazon'
 function ProductImage({ product }: { product: Product }) {
   const [failed, setFailed] = useState(false)
   return (
-    <div className="h-56 bg-[#f7f3ed] p-6">
+    <div className="h-56 bg-paper-2 p-6">
       {!failed && product.image && typeof product.image === 'object' && product.image.url ? (
         <Media
           resource={product.image}
@@ -99,11 +99,8 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
       <div className="flex flex-col gap-5 border-b border-rule pb-6 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            Encuentra tu próximo favorito
+            Explorar productos
           </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-fog">
-            Explora la selección a tu ritmo y encuentra algo para ti.
-          </p>
         </div>
         <p aria-live="polite" className="text-sm text-fog">
           {filtered.length} {filtered.length === 1 ? 'producto' : 'productos'}
@@ -182,7 +179,7 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
             return (
               <article
                 key={product.id}
-                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-rule bg-white"
+                className="flex min-w-0 flex-col overflow-hidden border border-rule bg-white"
               >
                 <ProductImage product={product} />
                 <div className="flex flex-1 flex-col p-5">
@@ -204,7 +201,7 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
                       href={buildAmazonUrl(product.asin)}
                       target="_blank"
                       rel="sponsored nofollow noopener noreferrer"
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-ink px-5 text-sm font-semibold text-paper transition-colors hover:bg-teal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
                     >
                       Ver precio en Amazon{' '}
                       <ArrowUpRight aria-hidden="true" className="ml-2 h-4 w-4" />
