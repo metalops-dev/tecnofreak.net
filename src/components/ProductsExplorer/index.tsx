@@ -10,7 +10,7 @@ import { buildAmazonUrl } from '@/utilities/amazon'
 function ProductImage({ product }: { product: Product }) {
   const [failed, setFailed] = useState(false)
   return (
-    <div className="h-56 bg-paper-2 p-6">
+    <div className="h-56 bg-white p-6">
       {!failed && product.image && typeof product.image === 'object' && product.image.url ? (
         <Media
           resource={product.image}
