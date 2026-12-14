@@ -65,21 +65,14 @@ export const ProductBoxBlock: React.FC<Props> = ({ product }) => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule px-5 py-4 @2xl:flex-col @2xl:items-stretch @2xl:justify-center @2xl:gap-3 @2xl:border-l @2xl:border-t-0 @2xl:p-5">
-          <div className="min-w-0">
-            {product.price ? (
-              <p className="font-display text-xl font-bold leading-none">{product.price}</p>
-            ) : (
-              <p className="kicker text-fog">Disponible en Amazon</p>
-            )}
-            <p className="kicker mt-1 text-fog/70">Enlace afiliado</p>
-          </div>
+          <p className="kicker min-w-0 text-fog">Enlace afiliado</p>
           <a
             href={buildAmazonUrl(product.asin)}
             target="_blank"
             rel="sponsored nofollow noopener"
-            className="inline-flex h-11 grow items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-6 text-sm font-semibold text-paper transition-colors duration-100 hover:bg-teal @2xl:grow-0"
+            className="inline-flex min-h-11 min-w-0 grow items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 text-center text-sm font-semibold text-paper transition-colors duration-100 hover:bg-teal @2xl:grow-0"
           >
-            Ver en Amazon
+            Ver precio en Amazon
             <svg
               viewBox="0 0 24 24"
               width="14"

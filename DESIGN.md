@@ -2,42 +2,42 @@
 name: tecnofreak.net
 description: A clear, independent technology newsroom.
 colors:
-  paper: "oklch(98.5% 0.004 220)"
-  paper-2: "oklch(95.5% 0.007 220)"
-  rule: "oklch(89.5% 0.01 220)"
-  ink: "oklch(20% 0.03 255)"
-  fog: "oklch(44% 0.025 245)"
-  teal: "oklch(52% 0.14 168)"
-  teal-soft: "oklch(94% 0.03 168)"
-  primary: "oklch(20.5% 0 0deg)"
-  primary-foreground: "oklch(98.5% 0 0deg)"
-  input: "oklch(92.2% 0 0deg)"
+  paper: 'oklch(98.5% 0.004 220)'
+  paper-2: 'oklch(95.5% 0.007 220)'
+  rule: 'oklch(89.5% 0.01 220)'
+  ink: 'oklch(20% 0.03 255)'
+  fog: 'oklch(44% 0.025 245)'
+  teal: 'oklch(52% 0.14 168)'
+  teal-soft: 'oklch(94% 0.03 168)'
+  primary: 'oklch(20.5% 0 0deg)'
+  primary-foreground: 'oklch(98.5% 0 0deg)'
+  input: 'oklch(92.2% 0 0deg)'
 typography:
   display:
-    fontFamily: "Space Grotesk, sans-serif"
+    fontFamily: 'Space Grotesk, sans-serif'
     fontWeight: 700
     lineHeight: 1.12
   body:
-    fontFamily: "IBM Plex Sans, sans-serif"
-    fontSize: "1.0625rem"
+    fontFamily: 'IBM Plex Sans, sans-serif'
+    fontSize: '1.0625rem'
     lineHeight: 1.7
   label:
-    fontFamily: "IBM Plex Mono, monospace"
-    fontSize: "0.72rem"
-    fontWeight: 500
-    letterSpacing: "0.09em"
+    fontFamily: 'IBM Plex Mono, monospace'
+    fontSize: '0.75rem'
+    fontWeight: 400
+    letterSpacing: '0.01em'
 rounded:
-  md: "calc(0.625rem - 2px)"
+  md: 'calc(0.625rem - 2px)'
 spacing:
-  4: "1rem"
-  6: "1.5rem"
+  4: '1rem'
+  6: '1.5rem'
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-foreground}"
-    rounded: "{rounded.md}"
-    padding: "0.5rem 1rem"
-    height: "2.5rem"
+    backgroundColor: '{colors.primary}'
+    textColor: '{colors.primary-foreground}'
+    rounded: '{rounded.md}'
+    padding: '0.5rem 1rem'
+    height: '2.5rem'
 ---
 
 # Design System: tecnofreak.net
@@ -51,6 +51,7 @@ A clear, editorial interface gives articles and headlines the leading role. A li
 Components are practical and restrained. The system relies on hierarchy, typography, and spacing rather than decorative depth; functional controls and overlays may have subtle lift.
 
 **Key Characteristics:**
+
 - Editorial hierarchy with strong display headlines and compact metadata.
 - Paper, ink, and teal with quiet dividers.
 - Flat article surfaces and restrained functional controls.
@@ -61,10 +62,12 @@ Components are practical and restrained. The system relies on hierarchy, typogra
 The editorial palette combines cool paper neutrals with a distinct teal accent.
 
 ### Primary
+
 - **Teal** (`teal`): active navigation, categories, interactive highlights, and selection.
 - **Soft Teal** (`teal-soft`): selected mobile navigation background.
 
 ### Neutral
+
 - **Paper** (`paper`) and **Paper 2** (`paper-2`): page canvas and quieter surfaces or image placeholders.
 - **Ink** (`ink`): primary text and headlines.
 - **Fog** (`fog`): secondary text, dates, and inactive navigation.
@@ -78,7 +81,7 @@ Space Grotesk provides the display voice; IBM Plex Sans is the body face and IBM
 - **Headlines:** bold display type; the lead article scales from `1.5rem` to `2.1rem` across breakpoints, with a `1.12` line-height.
 - **Article body:** `1.0625rem` with `1.7` line-height and a maximum width of `65ch`.
 - **Article headings:** display font, bold, with `1.15` line-height; second- and third-level headings use `1.6rem` and `1.3rem` respectively.
-- **Labels:** compact uppercase monospaced metadata with tabular numerals and `0.09em` tracking. The CSS requests weight 500; the font loader explicitly loads mono weight 400.
+- **Labels:** compact monospaced metadata with tabular numerals and `0.01em` tracking, using the loaded weight 400.
 
 ## Layout
 
@@ -114,11 +117,11 @@ The sticky header contains a display-font wordmark, desktop links, RSS, and sear
 
 ### Article cards and rows
 
-Cards use 16:9 imagery, teal category labels, bold headlines, muted descriptions and dates. Hover changes the headline to teal and gently enlarges the image. Lead, secondary, and compact variants share this visual grammar. Archive rows use horizontal rules and a responsive grid.
+Cards use 16:9 imagery, teal category labels, bold headlines, muted descriptions and dates. Hover changes the headline to teal. Lead, secondary, and compact variants share this visual grammar. Archive rows use horizontal rules and a responsive grid.
 
 ### Product rows
 
-Affiliate product rows have a teal top rule, a white image area, a display-font title, and a separate price or availability and affiliate-action area. At `40rem` and above the image, details, and action sit side by side; below that they stack. The affiliate link is an ink-colored pill with paper text, turning teal on hover. The products directory includes filter controls, a result count, and a disclosure.
+The products directory uses a responsive grid of flat bordered cards with neutral image backgrounds, display-font titles and ink-colored affiliate buttons linking to current prices. Filters, a result count, and an affiliate disclosure accompany the grid.
 
 ### Search results
 
@@ -127,10 +130,12 @@ The search page pairs a centered heading and square editorial search field with 
 ## Do's and Don'ts
 
 ### Do:
+
 - **Do** use the editorial paper, ink, fog, rule, and teal tokens for the public-facing visual language.
 - **Do** keep article hierarchy clear with display headlines and monospaced metadata.
 - **Do** preserve visible keyboard focus and reduced-motion support.
 
 ### Don't:
+
 - **Don't** assume the editorial palette changes with the semantic dark-theme tokens.
 - **Don't** substitute elevated card surfaces for the existing flat editorial article patterns without a deliberate design decision.
