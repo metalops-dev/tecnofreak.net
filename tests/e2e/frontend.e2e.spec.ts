@@ -167,6 +167,7 @@ test.describe('Frontend', () => {
         data: {
           title: 'E2E product card',
           slug: `e2e-product-${id}`,
+          featuredProductMode: 'manual',
           affiliateProducts: [product.id],
           content: {
             root: {

@@ -9,6 +9,8 @@ import * as migration_20261109_231742_add_category_image from './20261109_231742
 
 import * as migration_20261207_100000_add_product_description from './20261207_100000_add_product_description'
 
+import * as migration_20261214_100000_add_featured_product_mode from './20261214_100000_add_featured_product_mode'
+
 export const migrations = [
   {
     up: migration_20260824_104855_initial_schema.up,
@@ -54,5 +56,10 @@ export const migrations = [
     up: migration_20261207_100000_add_product_description.up,
     down: migration_20261207_100000_add_product_description.down,
     name: '20261207_100000_add_product_description',
+  },
+  {
+    up: migration_20261214_100000_add_featured_product_mode.up,
+    down: migration_20261214_100000_add_featured_product_mode.down,
+    name: '20261214_100000_add_featured_product_mode',
   },
 ]

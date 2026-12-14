@@ -32,8 +32,8 @@ export default async function Productos() {
       <ProductsExplorer products={products.docs} />
 
       <p className="mt-10 max-w-2xl text-sm leading-relaxed text-fog">
-        Como afiliado de Amazon, tecnofreak.net percibe una comisión por las compras cualificadas.
-        Esto no afecta al precio que pagas.
+        Como afiliado de Amazon, tecnofreak percibe una comisión por las compras cualificadas. Esto
+        no afecta al precio que pagas.
       </p>
     </div>
   )
@@ -42,7 +42,7 @@ export default async function Productos() {
 export function generateMetadata(): Metadata {
   return {
     title: 'Productos destacados',
-    description: 'Gadgets y herramientas recomendadas en tecnofreak.net, con enlaces de afiliado.',
+    description: 'Gadgets y herramientas recomendadas en tecnofreak, con enlaces de afiliado.',
     alternates: { canonical: '/productos' },
   }
 }
