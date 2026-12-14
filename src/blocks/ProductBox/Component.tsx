@@ -65,9 +65,7 @@ export const ProductBoxBlock: React.FC<Props> = ({ product }) => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-rule px-5 py-4 @2xl:flex-col @2xl:items-stretch @2xl:justify-center @2xl:gap-3 @2xl:border-l @2xl:border-t-0 @2xl:p-5">
-          <div className="min-w-0">
-            <p className="kicker text-fog">Enlace afiliado</p>
-          </div>
+          <p className="kicker min-w-0 text-fog">Enlace afiliado</p>
           <a
             href={buildAmazonUrl(product.asin)}
             target="_blank"

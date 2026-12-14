@@ -16,22 +16,22 @@ export default async function Productos() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-      <header className="border-b-2 border-teal pb-8 sm:pb-10">
-        <h1 className="font-display max-w-3xl text-[clamp(1.9rem,4.5vw,3rem)] font-bold leading-[1.08] tracking-tight text-ink">
-          Productos de tecnología
+      <header className="rounded-3xl bg-[#f7f3ed] px-6 py-10 sm:px-10 sm:py-14">
+        <h1 className="font-display max-w-3xl text-[clamp(2.2rem,5vw,4rem)] font-bold leading-[1.05] tracking-tight text-ink">
+          Ideas para disfrutar de la tecnología
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-fog sm:text-lg">
-          Una selección de productos relacionados con nuestras guías y análisis.
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-fog sm:text-lg">
+          Una selección de productos relacionados con nuestras guías y análisis, para descubrir con
+          calma lo que mejor encaja contigo.
         </p>
         <p className="mt-5 text-sm leading-relaxed text-fog">
-          Como afiliado de Amazon, recibimos una comisión por las compras cualificadas sin coste
-          adicional para ti. Los precios y la disponibilidad pueden cambiar.
+          Enlaces de afiliado a Amazon. Los precios y la disponibilidad pueden cambiar.
         </p>
       </header>
 
       <ProductsExplorer products={products.docs} />
 
-      <p className="mt-10 max-w-2xl text-sm leading-relaxed text-fog">
+      <p className="kicker mt-10 text-fog">
         Como afiliado de Amazon, tecnofreak.net percibe una comisión por las compras cualificadas.
         Esto no afecta al precio que pagas.
       </p>

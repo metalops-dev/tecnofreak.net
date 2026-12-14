@@ -272,12 +272,13 @@
 }
 
 @layer utilities {
-	/* Metadatos y etiquetas editoriales */
+	/* Etiqueta pequeña en versalitas (fechas, kickers, cabeceras de raíl) */
 	.kicker {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 400;
-		letter-spacing: 0.01em;
+		font-size: 0.72rem;
+		font-weight: 500;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
 		font-variant-numeric: tabular-nums;
 	}
 

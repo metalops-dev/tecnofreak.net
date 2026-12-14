@@ -35,7 +35,7 @@ export const PostCard: React.FC<{
               <Media
                 resource={hero}
                 className="absolute inset-0 h-full w-full"
-                imgClassName="absolute inset-0 h-full w-full object-cover"
+                imgClassName="absolute inset-0 h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                 size="(min-width: 768px) 12vw, 30vw"
               />
             ) : (
@@ -74,7 +74,7 @@ export const PostCard: React.FC<{
             <Media
               resource={hero}
               className="absolute inset-0 h-full w-full"
-              imgClassName="absolute inset-0 h-full w-full object-cover"
+              imgClassName="absolute inset-0 h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
               size={lead ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 768px) 30vw, 100vw'}
               loading={loading}
             />
