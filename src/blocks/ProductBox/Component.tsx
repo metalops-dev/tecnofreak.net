@@ -70,7 +70,7 @@ export const ProductBoxBlock: React.FC<Props> = ({ product }) => {
             href={buildAmazonUrl(product.asin)}
             target="_blank"
             rel="sponsored nofollow noopener"
-            className="inline-flex h-11 grow items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-6 text-sm font-semibold text-paper transition-colors duration-100 hover:bg-teal @2xl:grow-0"
+            className="inline-flex min-h-11 min-w-0 grow items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 text-center text-sm font-semibold text-paper transition-colors duration-100 hover:bg-teal @2xl:grow-0"
           >
             Ver precio en Amazon
             <svg
