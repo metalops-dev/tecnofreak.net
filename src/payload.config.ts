@@ -1,111 +1,103 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { postgresAdapter } from "@payloadcms/db-postgres";
-import { es } from "@payloadcms/translations/languages/es";
-import { buildConfig, type PayloadRequest } from "payload";
-import sharp from "sharp";
-import { defaultLexical } from "@/fields/defaultLexical";
-import { Categories } from "./collections/Categories";
-import { Comments } from "./collections/Comments";
-import { Media } from "./collections/Media";
-import { Pages } from "./collections/Pages";
-import { Posts } from "./collections/Posts";
-import { Products } from "./collections/Products";
-import { Tags } from "./collections/Tags";
-import { Users } from "./collections/Users";
-import { Footer } from "./Footer/config";
-import { Header } from "./Header/config";
-import { plugins } from "./plugins";
-import { getServerSideURL } from "./utilities/getURL";
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { es } from '@payloadcms/translations/languages/es'
+import { buildConfig, type PayloadRequest } from 'payload'
+import sharp from 'sharp'
+import { defaultLexical } from '@/fields/defaultLexical'
+import { Categories } from './collections/Categories'
+import { Comments } from './collections/Comments'
+import { Media } from './collections/Media'
+import { Pages } from './collections/Pages'
+import { Posts } from './collections/Posts'
+import { Products } from './collections/Products'
+import { Tags } from './collections/Tags'
+import { Users } from './collections/Users'
+import { Footer } from './Footer/config'
+import { Header } from './Header/config'
+import { plugins } from './plugins'
+import { getServerSideURL } from './utilities/getURL'
 
-const filename = fileURLToPath(import.meta.url);
-const dirname = path.dirname(filename);
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
 
 export default buildConfig({
-	i18n: {
-		supportedLanguages: { es },
-	},
-	admin: {
-		meta: {
-			titleSuffix: " | TecnoFreak",
-		},
-		components: {
-			graphics: {
-				Logo: "@/components/AdminLogo",
-			},
-			beforeDashboard: ["@/components/BeforeDashboard"],
-		},
-		importMap: {
-			baseDir: path.resolve(dirname),
-		},
-		user: Users.slug,
-		livePreview: {
-			breakpoints: [
-				{
-					label: "Mobile",
-					name: "mobile",
-					width: 375,
-					height: 667,
-				},
-				{
-					label: "Tablet",
-					name: "tablet",
-					width: 768,
-					height: 1024,
-				},
-				{
-					label: "Desktop",
-					name: "desktop",
-					width: 1440,
-					height: 900,
-				},
-			],
-		},
-	},
-	// This config helps us configure global or default features that the other editors can inherit
-	editor: defaultLexical,
-	db: postgresAdapter({
-		migrationDir: path.resolve(dirname, "migrations"),
-		pool: {
-			connectionString: process.env.DATABASE_URL || "",
-			// Build workers spawn one Payload instance each; keep total under Postgres max_connections
-			max: 4,
-		},
-	}),
-	collections: [
-		Pages,
-		Posts,
-		Media,
-		Categories,
-		Tags,
-		Products,
-		Comments,
-		Users,
-	],
-	cors: [getServerSideURL()].filter(Boolean),
-	globals: [Header, Footer],
-	plugins,
-	secret: process.env.PAYLOAD_SECRET,
-	sharp,
-	typescript: {
-		outputFile: path.resolve(dirname, "payload-types.ts"),
-	},
-	jobs: {
-		access: {
-			run: ({ req }: { req: PayloadRequest }): boolean => {
-				// Allow logged in users to execute this endpoint (default)
-				if (req.user) return true;
+  i18n: {
+    supportedLanguages: { es },
+  },
+  admin: {
+    meta: {
+      titleSuffix: ' | TecnoFreak',
+    },
+    components: {
+      beforeNavLinks: ['@/components/AdminHomeLink#AdminHomeLink'],
+      graphics: {
+        Logo: '@/components/AdminLogo',
+      },
+      beforeDashboard: ['@/components/BeforeDashboard'],
+    },
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+    user: Users.slug,
+    livePreview: {
+      breakpoints: [
+        {
+          label: 'Mobile',
+          name: 'mobile',
+          width: 375,
+          height: 667,
+        },
+        {
+          label: 'Tablet',
+          name: 'tablet',
+          width: 768,
+          height: 1024,
+        },
+        {
+          label: 'Desktop',
+          name: 'desktop',
+          width: 1440,
+          height: 900,
+        },
+      ],
+    },
+  },
+  // This config helps us configure global or default features that the other editors can inherit
+  editor: defaultLexical,
+  db: postgresAdapter({
+    migrationDir: path.resolve(dirname, 'migrations'),
+    pool: {
+      connectionString: process.env.DATABASE_URL || '',
+      // Build workers spawn one Payload instance each; keep total under Postgres max_connections
+      max: 4,
+    },
+  }),
+  collections: [Pages, Posts, Media, Categories, Tags, Products, Comments, Users],
+  cors: [getServerSideURL()].filter(Boolean),
+  globals: [Header, Footer],
+  plugins,
+  secret: process.env.PAYLOAD_SECRET,
+  sharp,
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  jobs: {
+    access: {
+      run: ({ req }: { req: PayloadRequest }): boolean => {
+        // Allow logged in users to execute this endpoint (default)
+        if (req.user) return true
 
-				const secret = process.env.CRON_SECRET;
-				if (!secret) return false;
+        const secret = process.env.CRON_SECRET
+        if (!secret) return false
 
-				// If there is no logged in user, then check
-				// for the Vercel Cron secret to be present as an
-				// Authorization header:
-				const authHeader = req.headers.get("authorization");
-				return authHeader === `Bearer ${secret}`;
-			},
-		},
-		tasks: [],
-	},
-});
+        // If there is no logged in user, then check
+        // for the Vercel Cron secret to be present as an
+        // Authorization header:
+        const authHeader = req.headers.get('authorization')
+        return authHeader === `Bearer ${secret}`
+      },
+    },
+    tasks: [],
+  },
+})

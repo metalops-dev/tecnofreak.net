@@ -255,9 +255,8 @@ export interface Post {
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
   tags?: (number | Tag)[] | null;
-  featuredProductMode?: ('random' | 'manual') | null;
   /**
-   * Se muestran como tarjetas «Productos destacados» al final del artículo.
+   * Selecciona los productos que se muestran en modo manual.
    */
   affiliateProducts?: (number | Product)[] | null;
   meta?: {
@@ -268,6 +267,8 @@ export interface Post {
     image?: (number | null) | Media;
     description?: string | null;
   };
+  relatedPostsMode?: ('random' | 'manual') | null;
+  featuredProductMode?: ('random' | 'manual') | null;
   publishedAt?: string | null;
   authors?: (number | User)[] | null;
   populatedAuthors?:
@@ -291,6 +292,9 @@ export interface Post {
  */
 export interface Media {
   id: number;
+  /**
+   * Describe lo que muestra la imagen. Usa texto vacío solo si es puramente decorativa.
+   */
   alt?: string | null;
   caption?: {
     root: {
@@ -1299,7 +1303,6 @@ export interface PostsSelect<T extends boolean = true> {
   relatedPosts?: T;
   categories?: T;
   tags?: T;
-  featuredProductMode?: T;
   affiliateProducts?: T;
   meta?:
     | T
@@ -1308,6 +1311,8 @@ export interface PostsSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  relatedPostsMode?: T;
+  featuredProductMode?: T;
   publishedAt?: T;
   authors?: T;
   populatedAuthors?:

@@ -1,90 +1,92 @@
-import configPromise from "@payload-config";
-import type { Metadata } from "next";
-import { draftMode } from "next/headers";
-import { getPayload, type RequiredDataFromCollectionSlug } from "payload";
-import { cache } from "react";
-import { RenderBlocks } from "@/blocks/RenderBlocks";
-import { LivePreviewListener } from "@/components/LivePreviewListener";
-import { PayloadRedirects } from "@/components/PayloadRedirects";
-import PostPage, { generatePostMetadata } from "@/components/PostPage";
-import { homeStatic } from "@/endpoints/seed/home-static";
-import { RenderHero } from "@/heros/RenderHero";
-import { generateMeta } from "@/utilities/generateMeta";
-import PageClient from "./page.client";
+import configPromise from '@payload-config'
+import type { Metadata } from 'next'
+import { draftMode } from 'next/headers'
+import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
+import { cache } from 'react'
+import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { PayloadRedirects } from '@/components/PayloadRedirects'
+import PostPage, { generatePostMetadata } from '@/components/PostPage'
+import { homeStatic } from '@/endpoints/seed/home-static'
+import { RenderHero } from '@/heros/RenderHero'
+import { generateMeta } from '@/utilities/generateMeta'
+import PageClient from './page.client'
+import LegacyRedirect from '../[...legacy]/page'
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic'
 
 type Args = {
-	params: Promise<{
-		slug?: string;
-	}>;
-};
-
-export default async function Page({ params: paramsPromise }: Args) {
-	const { isEnabled: draft } = await draftMode();
-	const { slug = "home" } = await paramsPromise;
-	// Decode to support slugs with special characters
-	const decodedSlug = decodeURIComponent(slug);
-	const url = `/${decodedSlug}`;
-	let page: RequiredDataFromCollectionSlug<"pages"> | null;
-
-	page = await queryPageBySlug({
-		slug: decodedSlug,
-	});
-
-	// Remove this code once your website is seeded
-	if (!page && slug === "home") {
-		page = homeStatic;
-	}
-
-	if (!page) return <PostPage slug={decodedSlug} />;
-
-	const { hero, layout } = page;
-
-	return (
-		<article className="pt-16 pb-24">
-			<PageClient />
-			{/* Allows redirects for valid pages too */}
-			<PayloadRedirects disableNotFound url={url} />
-
-			{draft && <LivePreviewListener />}
-
-			<RenderHero {...hero} />
-			<RenderBlocks blocks={layout} />
-		</article>
-	);
+  params: Promise<{
+    slug?: string
+  }>
 }
 
-export async function generateMetadata({
-	params: paramsPromise,
-}: Args): Promise<Metadata> {
-	const { slug = "home" } = await paramsPromise;
-	// Decode to support slugs with special characters
-	const decodedSlug = decodeURIComponent(slug);
-	const page = await queryPageBySlug({
-		slug: decodedSlug,
-	});
+export default async function Page({ params: paramsPromise }: Args) {
+  const { isEnabled: draft } = await draftMode()
+  const { slug = 'home' } = await paramsPromise
+  // Decode to support slugs with special characters
+  const decodedSlug = decodeURIComponent(slug)
+  const url = `/${decodedSlug}`
+  let page: RequiredDataFromCollectionSlug<'pages'> | null
 
-	return page ? generateMeta({ doc: page }) : generatePostMetadata(decodedSlug);
+  page = await queryPageBySlug({
+    slug: decodedSlug,
+  })
+
+  // Remove this code once your website is seeded
+  if (!page && slug === 'home') {
+    page = homeStatic
+  }
+
+  if (!page && /\.html?$/i.test(decodedSlug)) {
+    return <LegacyRedirect params={Promise.resolve({ legacy: [decodedSlug] })} />
+  }
+  if (!page) return <PostPage slug={decodedSlug} />
+
+  const { hero, layout } = page
+
+  return (
+    <article className="pt-16 pb-24">
+      <PageClient />
+      {/* Allows redirects for valid pages too */}
+      <PayloadRedirects disableNotFound url={url} />
+
+      {draft && <LivePreviewListener />}
+
+      <RenderHero {...hero} />
+      <RenderBlocks blocks={layout} />
+    </article>
+  )
+}
+
+export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  const { slug = 'home' } = await paramsPromise
+  // Decode to support slugs with special characters
+  const decodedSlug = decodeURIComponent(slug)
+  const page = await queryPageBySlug({
+    slug: decodedSlug,
+  })
+
+  return page ? generateMeta({ doc: page }) : generatePostMetadata(decodedSlug)
 }
 
 const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
-	const { isEnabled: draft } = await draftMode();
+  const { isEnabled: draft } = await draftMode()
 
-	const payload = await getPayload({ config: configPromise });
+  const payload = await getPayload({ config: configPromise })
 
-	const result = await payload.find({
-		collection: "pages",
-		draft,
-		limit: 1,
-		pagination: false,
-		overrideAccess: draft,
-		where: {
-			slug: {
-				equals: slug,
-			},
-		},
-	});
+  const result = await payload.find({
+    collection: 'pages',
+    draft,
+    limit: 1,
+    pagination: false,
+    overrideAccess: draft,
+    where: {
+      slug: {
+        equals: slug,
+      },
+    },
+  })
 
-	return result.docs?.[0] || null;
-});
+  return result.docs?.[0] || null
+})
