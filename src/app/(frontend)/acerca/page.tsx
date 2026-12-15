@@ -1,9 +1,11 @@
 import type { Metadata } from 'next/types'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 export const metadata: Metadata = {
   title: 'Sobre tecnofreak',
   description: 'Conoce tecnofreak: tecnología en español para explorar, crear y jugar.',
   alternates: { canonical: '/acerca' },
+  openGraph: mergeOpenGraph({ title: 'Sobre tecnofreak', description: 'Tecnología en español para explorar, crear y jugar.', url: '/acerca' }),
 }
 
 export default function Acerca() {
@@ -20,6 +22,18 @@ export default function Acerca() {
           jugar. Publicamos noticias y guías sobre software y herramientas de audio, scene de
           consolas y otros temas de tecnología.
         </p>
+        <h2>Qué encontrarás aquí</h2>
+        <ul>
+          <li>Consolas, homebrew y emulación.</li>
+          <li>Software, herramientas de audio y producción musical.</li>
+          <li>Linux, informática, hardware y guías prácticas.</li>
+        </ul>
+        <h2>Publicidad y enlaces de afiliado</h2>
+        <p>
+          El sitio muestra publicidad y enlaces de afiliado. Como afiliado de Amazon, tecnofreak
+          percibe una comisión por las compras cualificadas sin coste adicional para el lector.
+        </p>
+        <h2>Sigue las novedades</h2>
         <p>
           Si quieres seguir las novedades, suscríbete al <a href="/rss.xml">feed RSS</a>.
         </p>

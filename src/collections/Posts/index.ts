@@ -185,7 +185,7 @@ export const Posts: CollectionConfig<'posts'> = {
               label: 'Productos destacados',
               defaultValue: 'random',
               options: [
-                { label: 'Aleatorios', value: 'random' },
+                { label: 'Automáticos (misma categoría)', value: 'random' },
                 { label: 'Selección manual', value: 'manual' },
               ],
               admin: { position: 'sidebar' },
@@ -198,7 +198,7 @@ export const Posts: CollectionConfig<'posts'> = {
               admin: {
                 position: 'sidebar',
                 description:
-                  'Se muestran como tarjetas «Productos destacados» al final del artículo.',
+                  'Selección manual de productos relacionados. El modo automático solo muestra productos de las categorías del artículo.',
               },
             },
           ],

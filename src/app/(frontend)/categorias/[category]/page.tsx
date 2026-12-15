@@ -23,10 +23,12 @@ function parentID(category: CategorySummary) {
       : null
 }
 
-function descendantIDs(categoryID: number, children: Map<number, number[]>) {
+function descendantIDs(categoryID: number, children: Map<number, number[]>, seen = new Set<number>()): number[] {
+  if (seen.has(categoryID)) return []
+  seen.add(categoryID)
   const ids = [categoryID]
   for (const childID of children.get(categoryID) ?? []) {
-    ids.push(...descendantIDs(childID, children))
+    ids.push(...descendantIDs(childID, children, seen))
   }
   return ids
 }

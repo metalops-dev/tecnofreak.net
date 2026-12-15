@@ -7,7 +7,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'posts',
-    where: { slug: { equals: slug } },
+    draft: false,
+    where: { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
     limit: 1,
     depth: 0,
     overrideAccess: false,

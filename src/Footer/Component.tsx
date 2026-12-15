@@ -2,7 +2,9 @@ import Link from 'next/link'
 
 const items = [
   { href: '/', label: 'Inicio' },
+  { href: '/posts', label: 'Artículos' },
   { href: '/categorias', label: 'Categorías' },
+  { href: '/productos', label: 'Productos' },
   { href: '/acerca', label: 'Acerca' },
 ]
 

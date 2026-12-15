@@ -1,6 +1,6 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { getServerSideURL } from '@/utilities/getURL'
+import { canonicalURL, siteConfig } from '@/utilities/siteConfig'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,7 +15,7 @@ function escapeXml(s: string): string {
 
 export async function GET() {
   const payload = await getPayload({ config: configPromise })
-  const SITE_URL = getServerSideURL()
+  const SITE_URL = siteConfig.url
   const posts = await payload.find({
     collection: 'posts',
     draft: false,
@@ -29,7 +29,7 @@ export async function GET() {
 
   const items = posts.docs
     .map((post) => {
-      const url = `${SITE_URL}/${post.slug}`
+      const url = escapeXml(canonicalURL(`/${encodeURIComponent(post.slug)}`))
       const description = post.meta?.description ?? ''
       return `    <item>
       <title>${escapeXml(post.title)}</title>
@@ -44,9 +44,9 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>tecnofreak</title>
+    <title>${siteConfig.name}</title>
     <link>${SITE_URL}</link>
-    <description>Noticias y guías en español sobre software, audio, scene de consolas y tecnología.</description>
+    <description>${escapeXml(siteConfig.description)}</description>
     <language>es</language>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml"/>
 ${items}
