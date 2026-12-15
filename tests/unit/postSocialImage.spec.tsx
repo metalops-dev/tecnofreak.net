@@ -21,7 +21,7 @@ describe('post social image', () => {
     expect(find).toHaveBeenCalledWith(
       expect.objectContaining({
         overrideAccess: false,
-        where: { slug: { equals: 'artículo' } },
+        where: { and: [{ slug: { equals: 'artículo' } }, { _status: { equals: 'published' } }] },
       }),
     )
     const image = await sharp(Buffer.from(await response.arrayBuffer())).metadata()

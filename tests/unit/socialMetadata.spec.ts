@@ -76,12 +76,36 @@ describe('social metadata', () => {
     ])
   })
   it('honors an editorial image before the generated title card', async () => {
-    const post = { title: 'Artículo', slug: 'articulo', updatedAt: '2026-01-01', meta: { image: media('/meta.jpg', '/meta-og.jpg') } } as Post
-    expect((await generatePostMeta(post)).openGraph).toMatchObject({ images: [{ url: 'https://tecnofreak.net/meta-og.jpg', alt: 'Artículo' }] })
+    const post = {
+      title: 'Artículo',
+      slug: 'articulo',
+      updatedAt: '2026-01-01',
+      meta: { image: media('/meta.jpg', '/meta-og.jpg') },
+    } as Post
+    expect((await generatePostMeta(post)).openGraph).toMatchObject({
+      images: [{ url: 'https://tecnofreak.net/meta-og.jpg', alt: 'Artículo' }],
+    })
   })
 
   it('extracts a description from content when no SEO description is supplied', async () => {
-    const doc = { title: 'Artículo | tecnofreak', slug: 'artículo', content: { root: { children: [{ type: 'text', text: 'Una guía de software.' }] } } } as Post
-    expect(await generateMeta({ doc })).toMatchObject({ title: 'Artículo', description: 'Una guía de software.', alternates: { canonical: '/art%C3%ADculo' } })
+    const doc: Partial<Post> = {
+      title: 'Artículo | tecnofreak',
+      slug: 'artículo',
+      content: {
+        root: {
+          type: 'root',
+          children: [{ type: 'text', version: 1, text: 'Una guía de software.' }],
+          direction: null,
+          format: '',
+          indent: 0,
+          version: 1,
+        },
+      },
+    }
+    expect(await generateMeta({ doc })).toMatchObject({
+      title: 'Artículo',
+      description: 'Una guía de software.',
+      alternates: { canonical: '/art%C3%ADculo' },
+    })
   })
 })
