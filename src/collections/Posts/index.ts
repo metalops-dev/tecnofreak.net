@@ -180,25 +180,13 @@ export const Posts: CollectionConfig<'posts'> = {
               relationTo: 'tags',
             },
             {
-              name: 'featuredProductMode',
-              type: 'select',
-              label: 'Productos destacados',
-              defaultValue: 'random',
-              options: [
-                { label: 'Automáticos (misma categoría)', value: 'random' },
-                { label: 'Selección manual', value: 'manual' },
-              ],
-              admin: { position: 'sidebar' },
-            },
-            {
               name: 'affiliateProducts',
               type: 'relationship',
               relationTo: 'products',
               hasMany: true,
               admin: {
                 position: 'sidebar',
-                description:
-                  'Selección manual de productos relacionados. El modo automático solo muestra productos de las categorías del artículo.',
+                description: 'Selecciona los productos que se muestran en modo manual.',
               },
             },
           ],
@@ -236,6 +224,28 @@ export const Posts: CollectionConfig<'posts'> = {
           ],
         },
       ],
+    },
+    {
+      name: 'relatedPostsMode',
+      type: 'select',
+      label: 'Entradas relacionadas',
+      defaultValue: 'random',
+      options: [
+        { label: 'Automáticas', value: 'random' },
+        { label: 'Selección manual', value: 'manual' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'featuredProductMode',
+      type: 'select',
+      label: 'Productos destacados',
+      defaultValue: 'random',
+      options: [
+        { label: 'Automáticos', value: 'random' },
+        { label: 'Selección manual', value: 'manual' },
+      ],
+      admin: { position: 'sidebar' },
     },
     {
       name: 'publishedAt',

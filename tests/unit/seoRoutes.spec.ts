@@ -25,6 +25,7 @@ describe('SEO routes', () => {
   it('redirects legacy category links to their current category pages', async () => {
     expect(await redirects!()).toEqual(
       expect.arrayContaining([
+        expect.objectContaining({ source: '/blog', destination: '/', permanent: true }),
         expect.objectContaining({
           source: '/category/sony/ps5',
           destination: '/categorias/ps5',

@@ -22,7 +22,6 @@ import { generateMeta, generatePostMeta } from '@/utilities/generateMeta'
 import { canonicalURL, publisher, siteConfig } from '@/utilities/siteConfig'
 import { seoExcerpt } from '@/utilities/seoExcerpt'
 import { randomProducts } from '@/utilities/randomProducts'
-import { matchingProducts } from '@/utilities/matchingProducts'
 
 function categoryPath(category: Category): Category[] {
   const path: Category[] = []
@@ -78,74 +77,44 @@ export default async function PostPage({ slug }: { slug: string }) {
 
   const payload = await getPayload({ config: configPromise })
 
-  // Sigue leyendo: manual picks first, then same-category news, then latest as filler
-  const related = Array.isArray(post.relatedPosts)
-    ? (post.relatedPosts.filter(
-        (p): p is Post =>
-          typeof p === 'object' && Boolean(p.heroImage && typeof p.heroImage === 'object'),
-      ) as Post[])
-    : []
-
-  if (related.length < 3 && !draft && cats.length > 0) {
-    const byTag = await payload.find({
+  let related: Post[] = []
+  if (post.relatedPostsMode === 'manual') {
+    related = Array.isArray(post.relatedPosts)
+      ? post.relatedPosts.filter(
+          (p): p is Post =>
+            typeof p === 'object' && Boolean(p.heroImage && typeof p.heroImage === 'object'),
+        )
+      : []
+  } else if (!draft) {
+    const candidates = await payload.find({
       collection: 'posts',
       draft: false,
       depth: 1,
-      limit: 6,
+      limit: 0,
       overrideAccess: false,
-      sort: '-publishedAt',
-      where: {
-        and: [
-          { _status: { equals: 'published' } },
-          { slug: { not_equals: post.slug } },
-          { categories: { in: cats.map((c) => c.id) } },
-          { heroImage: { exists: true } },
-        ],
-      },
-    })
-    for (const p of byTag.docs as Post[]) {
-      if (related.length >= 3) break
-      if (!related.some((r) => r.id === p.id)) related.push(p)
-    }
-  }
-
-  if (related.length < 3 && !draft) {
-    const recent = await payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 1,
-      limit: 6,
-      overrideAccess: false,
-      sort: '-publishedAt',
       where: {
         and: [
           { _status: { equals: 'published' } },
           { slug: { not_equals: post.slug } },
           { heroImage: { exists: true } },
-          ...(related.length ? [{ id: { not_in: related.map((r) => r.id) } }] : []),
         ],
       },
     })
-    for (const p of recent.docs as Post[]) {
-      if (related.length >= 3) break
-      if (!related.some((r) => r.id === p.id)) related.push(p)
-    }
+    related = randomProducts(candidates.docs as Post[], 3)
   }
 
   let affiliate: Product[] = []
   if (post.featuredProductMode === 'manual') {
     if (Array.isArray(post.affiliateProducts))
       affiliate = post.affiliateProducts.filter((p): p is Product => typeof p === 'object')
-  } else if (cats.length > 0) {
-    const categoryIDs = cats.map((category) => category.id)
+  } else {
     const products = await payload.find({
       collection: 'products',
       depth: 1,
-      limit: 24,
+      limit: 0,
       overrideAccess: false,
-      where: { category: { in: categoryIDs } },
     })
-    affiliate = randomProducts(matchingProducts(products.docs, categoryIDs))
+    affiliate = randomProducts(products.docs)
   }
   const hasInlineAffiliates =
     affiliate.length > 0 || JSON.stringify(post.content ?? {}).includes('"productBox"')
@@ -193,12 +162,14 @@ export default async function PostPage({ slug }: { slug: string }) {
 
   return (
     <>
-      {!draft && <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
-        }}
-      />}
+      {!draft && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
@@ -321,8 +292,6 @@ export default async function PostPage({ slug }: { slug: string }) {
             </div>
           </section>
         )}
-
-
 
         {tags.length > 0 && (
           <section aria-label="Etiquetas" className="mt-10 border-t border-rule pt-5">
