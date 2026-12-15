@@ -88,6 +88,7 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
 export function generateMetadata(): Metadata {
   return {
     title: 'Buscar',
+    alternates: { canonical: '/search' },
     description: 'Busca en todas las noticias de tecnofreak.',
     robots: { index: false, follow: true },
   }

@@ -59,6 +59,24 @@ const nextConfig: NextConfig = {
 	async headers() {
 		return [
 			{
+				source: "/:path*",
+				missing: [{ type: "host", value: "tecnofreak[.]net" }],
+				headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+			},
+			{
+				source: "/:path*",
+				has: [{ type: "cookie", key: "__prerender_bypass" }],
+				headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+			},
+			{
+				source: "/admin/:path*",
+				headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+			},
+			{
+				source: "/next/:path*",
+				headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+			},
+			{
 				source: "/media/:path*",
 				headers: [
 					{

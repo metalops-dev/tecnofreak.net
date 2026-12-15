@@ -2,12 +2,12 @@ import config from "@payload-config";
 import { unstable_cache } from "next/cache";
 import { getServerSideSitemap } from "next-sitemap";
 import { getPayload } from "payload";
-import { getServerSideURL } from "@/utilities/getURL";
+import { siteConfig } from '@/utilities/siteConfig'
 
 const getPostsSitemap = unstable_cache(
 	async () => {
 		const payload = await getPayload({ config });
-		const SITE_URL = getServerSideURL();
+		const SITE_URL = siteConfig.url;
 
 		const results = await payload.find({
 			collection: "posts",
@@ -27,14 +27,12 @@ const getPostsSitemap = unstable_cache(
 			},
 		});
 
-		const dateFallback = new Date().toISOString();
-
 		const sitemap = results.docs
 			? results.docs
 					.filter((post) => Boolean(post?.slug))
 					.map((post) => ({
-						loc: `${SITE_URL}/${post?.slug}`,
-						lastmod: post.updatedAt || dateFallback,
+						loc: `${SITE_URL}/${encodeURIComponent(post.slug!)}`,
+						lastmod: post.updatedAt || undefined,
 					}))
 			: [];
 

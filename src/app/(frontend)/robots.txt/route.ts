@@ -1,9 +1,9 @@
-import { getServerSideURL } from '@/utilities/getURL'
+import { siteConfig } from '@/utilities/siteConfig'
 
 export const dynamic = 'force-dynamic'
 
 export function GET() {
-  const siteURL = getServerSideURL()
+  const siteURL = siteConfig.url
   const body = `User-agent: *
 Disallow: /admin
 Disallow: /api
