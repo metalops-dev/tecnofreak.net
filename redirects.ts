@@ -17,6 +17,7 @@ export const redirects: NextConfig['redirects'] = async () => {
   return [
     internetExplorerRedirect,
     { source: '/blog', destination: '/', permanent: true },
+    { source: '/boletin-suscripcion', destination: '/rss.xml', permanent: true },
     { source: '/category/sony/ps5', destination: '/categorias/ps5', permanent: true },
     { source: '/category/nintendo/switch', destination: '/categorias/switch', permanent: true },
   ]
