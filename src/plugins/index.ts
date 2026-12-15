@@ -10,16 +10,14 @@ import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import type { Page, Post } from '@/payload-types'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { searchFields } from '@/search/fieldOverrides'
-import { getServerSideURL } from '@/utilities/getURL'
+import { canonicalURL, normalizeSeoTitle, siteConfig } from '@/utilities/siteConfig'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
-  return doc?.title || 'tecnofreak'
+  return normalizeSeoTitle(doc?.title || siteConfig.name)
 }
 
 const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
-  const url = getServerSideURL()
-
-  return doc?.slug ? `${url}/${doc.slug}` : url
+  return canonicalURL(doc?.slug && doc.slug !== 'home' ? `/${encodeURIComponent(doc.slug)}` : '/')
 }
 
 export const plugins: Plugin[] = [

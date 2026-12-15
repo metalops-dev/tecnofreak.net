@@ -1,3 +1,4 @@
+import { websiteSchema } from '@/utilities/siteConfig'
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
@@ -28,6 +29,8 @@ const ESSENTIAL_GUIDES = [
     title: 'GameCube: actualización de Swiss',
   },
 ]
+
+export const metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
   const payload = await getPayload({ config: configPromise })
@@ -88,6 +91,7 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }} />
       {/* Portada: historia destacada + secundarias compactas */}
       {featured ? (
         <section

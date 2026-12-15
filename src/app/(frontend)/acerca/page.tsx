@@ -1,7 +1,7 @@
 import type { Metadata } from 'next/types'
 
 export const metadata: Metadata = {
-  title: 'Acerca de',
+  title: 'Sobre tecnofreak',
   description: 'Conoce tecnofreak: tecnología en español para explorar, crear y jugar.',
   alternates: { canonical: '/acerca' },
 }

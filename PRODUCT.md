@@ -26,7 +26,7 @@ The site has an editorial system based on Payload CMS.
 
 ## Brand Commitments
 
-- Name: tecnofreak.net.
+- Name: tecnofreak. Domain: tecnofreak.net.
 - An independent, clear editorial voice without unnecessary jargon.
 
 ## Evidence on Hand

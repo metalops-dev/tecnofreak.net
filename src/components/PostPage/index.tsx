@@ -19,7 +19,8 @@ import type { Category, Post, Product, Tag } from '@/payload-types'
 import { articleAdPosition } from '@/utilities/articleAdPosition'
 import { formatDate } from '@/utilities/formatDate'
 import { generateMeta, generatePostMeta } from '@/utilities/generateMeta'
-import { getServerSideURL } from '@/utilities/getURL'
+import { canonicalURL, publisher, siteConfig } from '@/utilities/siteConfig'
+import { seoExcerpt } from '@/utilities/seoExcerpt'
 import { randomProducts } from '@/utilities/randomProducts'
 
 function categoryPath(category: Category): Category[] {
@@ -145,8 +146,8 @@ export default async function PostPage({ slug }: { slug: string }) {
   }
   const hasInlineAffiliates =
     affiliate.length > 0 || JSON.stringify(post.content ?? {}).includes('"productBox"')
-  const siteURL = getServerSideURL()
-  const articleURL = `${siteURL}/${post.slug}`
+  const siteURL = siteConfig.url
+  const articleURL = canonicalURL(`/${encodeURIComponent(post.slug)}`)
   const heroURL =
     post.heroImage && typeof post.heroImage === 'object' && post.heroImage.url
       ? new URL(post.heroImage.url, siteURL).toString()
@@ -159,15 +160,13 @@ export default async function PostPage({ slug }: { slug: string }) {
         '@type': 'Article',
         '@id': articleURL,
         headline: post.title,
-        description: post.meta?.description || undefined,
+        description: post.meta?.description?.trim() || seoExcerpt(post.content),
+        inLanguage: siteConfig.language,
         image: heroURL ? [heroURL] : undefined,
         datePublished: post.publishedAt || undefined,
         mainEntityOfPage: articleURL,
         author: authors.map((name) => ({ '@type': 'Person', name })),
-        publisher: {
-          '@type': 'Organization',
-          name: 'tecnofreak',
-        },
+        publisher,
       },
       {
         '@type': 'BreadcrumbList',
@@ -191,12 +190,12 @@ export default async function PostPage({ slug }: { slug: string }) {
 
   return (
     <>
-      <script
+      {!draft && <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
         }}
-      />
+      />}
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 

@@ -11,7 +11,6 @@ describe('social metadata', () => {
       title: 'Artículo',
       slug: 'artículo',
       updatedAt: '2026-01-02T12:00:00.000Z',
-      meta: { image: media('/meta.jpg') },
     } as Post
     const metadata = await generatePostMeta(post)
     const image = {
@@ -75,5 +74,14 @@ describe('social metadata', () => {
     expect(metadata.openGraph?.images).toEqual([
       expect.objectContaining({ url: 'https://cdn.example.com/hero.jpg' }),
     ])
+  })
+  it('honors an editorial image before the generated title card', async () => {
+    const post = { title: 'Artículo', slug: 'articulo', updatedAt: '2026-01-01', meta: { image: media('/meta.jpg', '/meta-og.jpg') } } as Post
+    expect((await generatePostMeta(post)).openGraph).toMatchObject({ images: [{ url: 'https://tecnofreak.net/meta-og.jpg', alt: 'Artículo' }] })
+  })
+
+  it('extracts a description from content when no SEO description is supplied', async () => {
+    const doc = { title: 'Artículo | tecnofreak', slug: 'artículo', content: { root: { children: [{ type: 'text', text: 'Una guía de software.' }] } } } as Post
+    expect(await generateMeta({ doc })).toMatchObject({ title: 'Artículo', description: 'Una guía de software.', alternates: { canonical: '/art%C3%ADculo' } })
   })
 })
