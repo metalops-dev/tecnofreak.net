@@ -1,4 +1,6 @@
-import { websiteSchema } from '@/utilities/siteConfig'
+import { siteConfig, websiteSchema } from '@/utilities/siteConfig'
+import type { Metadata } from 'next'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
@@ -30,7 +32,22 @@ const ESSENTIAL_GUIDES = [
   },
 ]
 
-export const metadata = { alternates: { canonical: '/' } }
+export const metadata: Metadata = {
+  title: { absolute: siteConfig.homeTitle },
+  description: siteConfig.description,
+  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
+  openGraph: mergeOpenGraph({
+    title: siteConfig.homeTitle,
+    description: siteConfig.description,
+    url: '/',
+  }),
+  twitter: {
+    card: 'summary_large_image',
+    title: siteConfig.homeTitle,
+    description: siteConfig.description,
+    images: [`${siteConfig.url}${siteConfig.socialImage}`],
+  },
+}
 
 export default async function HomePage() {
   const payload = await getPayload({ config: configPromise })
@@ -93,13 +110,20 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }} />
+      <section aria-labelledby="home-title" className="border-b border-rule pt-6 pb-5">
+        <h1 id="home-title" className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+          tecnofreak: tecnología para explorar, crear y jugar
+        </h1>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-fog sm:text-base">
+          {siteConfig.description}
+        </p>
+      </section>
       {/* Portada: historia destacada + secundarias compactas */}
       {featured ? (
         <section
           aria-label="Portada"
           className="grid gap-x-8 gap-y-10 py-8 md:grid-cols-[7fr_5fr] md:items-start md:py-10"
         >
-          <h1 className="sr-only">tecnofreak: consolas, software y tecnología en español</h1>
           <PostCard post={featured} variant="lead" loading="eager" />
           {secondary.length > 0 && (
             <div className="grid content-start gap-5 md:border-l md:border-rule md:pl-8">
@@ -113,7 +137,7 @@ export default async function HomePage() {
         </section>
       ) : (
         <section className="py-16 text-center">
-          <h1 className="font-display text-3xl font-bold tracking-tight">Aún no hay artículos</h1>
+          <h2 className="font-display text-3xl font-bold tracking-tight">Aún no hay artículos</h2>
           <p className="mt-2 text-fog">Todavía no hay artículos publicados. Vuelve pronto.</p>
         </section>
       )}
