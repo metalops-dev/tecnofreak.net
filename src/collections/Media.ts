@@ -22,7 +22,7 @@ export const Media: CollectionConfig = {
 		{
 			name: "alt",
 			type: "text",
-			//required: true,
+			admin: { description: "Describe lo que muestra la imagen. Usa texto vacío solo si es puramente decorativa." },
 		},
 		{
 			name: "caption",

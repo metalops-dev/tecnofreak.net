@@ -1,3 +1,4 @@
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -22,10 +23,12 @@ function parentID(category: CategorySummary) {
       : null
 }
 
-function descendantIDs(categoryID: number, children: Map<number, number[]>) {
+function descendantIDs(categoryID: number, children: Map<number, number[]>, seen = new Set<number>()): number[] {
+  if (seen.has(categoryID)) return []
+  seen.add(categoryID)
   const ids = [categoryID]
   for (const childID of children.get(categoryID) ?? []) {
-    ids.push(...descendantIDs(childID, children))
+    ids.push(...descendantIDs(childID, children, seen))
   }
   return ids
 }
@@ -195,10 +198,13 @@ export async function generateMetadata({
     where: { slug: { equals: decodeURIComponent(category) } },
   })
   const title = result.docs[0]?.title ?? decodeURIComponent(category)
+  const path = `/categorias/${encodeURIComponent(category)}`
+  const description = `Noticias y guías de tecnofreak sobre ${title}.`
   return {
     title: `Categoría: ${title}`,
-    description: `Artículos de tecnofreak sobre ${title}.`,
+    description,
+    openGraph: mergeOpenGraph({ title: `Categoría: ${title}`, description, url: path }),
     alternates: { canonical: `/categorias/${encodeURIComponent(category)}` },
-    robots: all === '1' ? { index: false, follow: true } : undefined,
+    robots: all === '1' || !result.docs[0] ? { index: false, follow: true } : undefined,
   }
 }

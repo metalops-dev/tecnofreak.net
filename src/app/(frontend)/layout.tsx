@@ -7,7 +7,7 @@ import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
-import { getServerSideURL } from '@/utilities/getURL'
+import { siteConfig } from '@/utilities/siteConfig'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { cn } from '@/utilities/ui'
 
@@ -102,13 +102,13 @@ gtag('config', 'G-DBZL4P68SP');`}
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL(getServerSideURL()),
-  alternates: { canonical: '/' },
+  metadataBase: new URL(siteConfig.url),
+  alternates: { types: { 'application/rss+xml': '/rss.xml' } },
   title: {
-    default: 'tecnofreak | Blog de tecnología en español',
-    template: '%s | tecnofreak',
+    default: siteConfig.homeTitle,
+    template: `%s | ${siteConfig.name}`,
   },
-  description: 'Noticias y guías en español sobre software, audio, scene de consolas y tecnología.',
+  description: siteConfig.description,
   openGraph: mergeOpenGraph(),
   twitter: {
     card: 'summary_large_image',

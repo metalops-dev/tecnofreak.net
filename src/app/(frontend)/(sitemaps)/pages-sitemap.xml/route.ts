@@ -2,12 +2,12 @@ import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { getServerSideSitemap } from 'next-sitemap'
 import { getPayload } from 'payload'
-import { getServerSideURL } from '@/utilities/getURL'
+import { siteConfig } from '@/utilities/siteConfig'
 
 const getPagesSitemap = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
-    const SITE_URL = getServerSideURL()
+    const SITE_URL = siteConfig.url
 
     const results = await payload.find({
       collection: 'pages',
@@ -31,7 +31,7 @@ const getPagesSitemap = unstable_cache(
     const defaultSitemap = staticPaths.map((path) => ({ loc: `${SITE_URL}${path}` }))
     const sitemap = results.docs
       .filter((page) => page.slug && page.slug !== 'home' && !staticPaths.includes(`/${page.slug}`))
-      .map((page) => ({ loc: `${SITE_URL}/${page.slug}`, lastmod: page.updatedAt }))
+      .map((page) => ({ loc: `${SITE_URL}/${encodeURIComponent(page.slug!)}`, lastmod: page.updatedAt }))
 
     return [...defaultSitemap, ...sitemap]
   },

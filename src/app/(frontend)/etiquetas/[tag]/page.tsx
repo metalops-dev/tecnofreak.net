@@ -1,3 +1,4 @@
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -91,9 +92,13 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     where: { slug: { equals: decodeURIComponent(tagSlug) } },
   })
   const title = result.docs[0]?.title ?? decodeURIComponent(tagSlug)
+  const path = `/etiquetas/${encodeURIComponent(tagSlug)}`
+  const description = `Artículos de tecnofreak sobre ${title}.`
   return {
     title: `Etiqueta: ${title}`,
-    description: `Artículos de tecnofreak etiquetados con ${title}.`,
+    description,
+    openGraph: mergeOpenGraph({ title: `Etiqueta: ${title}`, description, url: path }),
+    robots: !result.docs[0] ? { index: false, follow: true } : undefined,
     alternates: { canonical: `/etiquetas/${encodeURIComponent(tagSlug)}` },
   }
 }

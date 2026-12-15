@@ -19,8 +19,10 @@ import type { Category, Post, Product, Tag } from '@/payload-types'
 import { articleAdPosition } from '@/utilities/articleAdPosition'
 import { formatDate } from '@/utilities/formatDate'
 import { generateMeta, generatePostMeta } from '@/utilities/generateMeta'
-import { getServerSideURL } from '@/utilities/getURL'
+import { canonicalURL, publisher, siteConfig } from '@/utilities/siteConfig'
+import { seoExcerpt } from '@/utilities/seoExcerpt'
 import { randomProducts } from '@/utilities/randomProducts'
+import { matchingProducts } from '@/utilities/matchingProducts'
 
 function categoryPath(category: Category): Category[] {
   const path: Category[] = []
@@ -76,7 +78,7 @@ export default async function PostPage({ slug }: { slug: string }) {
 
   const payload = await getPayload({ config: configPromise })
 
-  // Sigue leyendo: manual picks first, then same-tag news, then latest as filler
+  // Sigue leyendo: manual picks first, then same-category news, then latest as filler
   const related = Array.isArray(post.relatedPosts)
     ? (post.relatedPosts.filter(
         (p): p is Post =>
@@ -134,19 +136,21 @@ export default async function PostPage({ slug }: { slug: string }) {
   if (post.featuredProductMode === 'manual') {
     if (Array.isArray(post.affiliateProducts))
       affiliate = post.affiliateProducts.filter((p): p is Product => typeof p === 'object')
-  } else {
+  } else if (cats.length > 0) {
+    const categoryIDs = cats.map((category) => category.id)
     const products = await payload.find({
       collection: 'products',
       depth: 1,
-      limit: 0,
+      limit: 24,
       overrideAccess: false,
+      where: { category: { in: categoryIDs } },
     })
-    affiliate = randomProducts(products.docs)
+    affiliate = randomProducts(matchingProducts(products.docs, categoryIDs))
   }
   const hasInlineAffiliates =
     affiliate.length > 0 || JSON.stringify(post.content ?? {}).includes('"productBox"')
-  const siteURL = getServerSideURL()
-  const articleURL = `${siteURL}/${post.slug}`
+  const siteURL = siteConfig.url
+  const articleURL = canonicalURL(`/${encodeURIComponent(post.slug)}`)
   const heroURL =
     post.heroImage && typeof post.heroImage === 'object' && post.heroImage.url
       ? new URL(post.heroImage.url, siteURL).toString()
@@ -159,15 +163,13 @@ export default async function PostPage({ slug }: { slug: string }) {
         '@type': 'Article',
         '@id': articleURL,
         headline: post.title,
-        description: post.meta?.description || undefined,
+        description: post.meta?.description?.trim() || seoExcerpt(post.content),
+        inLanguage: siteConfig.language,
         image: heroURL ? [heroURL] : undefined,
         datePublished: post.publishedAt || undefined,
         mainEntityOfPage: articleURL,
         author: authors.map((name) => ({ '@type': 'Person', name })),
-        publisher: {
-          '@type': 'Organization',
-          name: 'tecnofreak',
-        },
+        publisher,
       },
       {
         '@type': 'BreadcrumbList',
@@ -191,12 +193,12 @@ export default async function PostPage({ slug }: { slug: string }) {
 
   return (
     <>
-      <script
+      {!draft && <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
         }}
-      />
+      />}
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
@@ -259,6 +261,13 @@ export default async function PostPage({ slug }: { slug: string }) {
           </div>
         </header>
 
+        {hasInlineAffiliates && (
+          <p className="kicker mt-8 text-fog">
+            Como afiliado de Amazon, tecnofreak percibe una comisión por las compras cualificadas.
+            Esto no afecta al precio que pagas.
+          </p>
+        )}
+
         {hero && (
           <div className="mt-8">
             <Media
@@ -313,12 +322,7 @@ export default async function PostPage({ slug }: { slug: string }) {
           </section>
         )}
 
-        {hasInlineAffiliates && (
-          <p className="kicker mt-8 text-fog">
-            Como afiliado de Amazon, tecnofreak percibe una comisión por las compras cualificadas.
-            Esto no afecta al precio que pagas.
-          </p>
-        )}
+
 
         {tags.length > 0 && (
           <section aria-label="Etiquetas" className="mt-10 border-t border-rule pt-5">

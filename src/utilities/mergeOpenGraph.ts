@@ -1,17 +1,18 @@
 import type { Metadata } from 'next'
-import { getServerSideURL } from './getURL'
+import { canonicalURL, siteConfig } from './siteConfig'
 
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
   images: [
     {
-      url: `${getServerSideURL()}/tecnofreak-social.jpg`,
+      url: canonicalURL(siteConfig.socialImage),
       width: 1200,
       height: 630,
       alt: 'tecnofreak: tecnología explicada sin jerga innecesaria',
     },
   ],
-  siteName: 'tecnofreak',
+  siteName: siteConfig.name,
+  locale: siteConfig.locale,
 }
 
 export const mergeOpenGraph = (og?: Metadata['openGraph']): Metadata['openGraph'] => {

@@ -1,5 +1,5 @@
 import configPromise from "@payload-config";
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 import { getPayload } from "payload";
 import { PayloadRedirects } from "@/components/PayloadRedirects";
 
@@ -30,7 +30,7 @@ export default async function LegacyRedirect({ params: paramsPromise }: Args) {
 				and: [{ slug: { equals: last } }, { _status: { equals: "published" } }],
 			},
 		});
-		if (match.docs[0]) redirect(`/${match.docs[0].slug}`);
+		if (match.docs[0]) permanentRedirect(`/${encodeURIComponent(match.docs[0].slug)}`);
 	}
 
 	return <PayloadRedirects url={`/${legacy.join("/")}`} />;

@@ -9,7 +9,7 @@ test.describe('Frontend', () => {
     const response = await page.goto('/')
     await expect(response).not.toBeNull()
     await expect(response?.status()).toBe(200)
-    await expect(page).toHaveTitle('tecnofreak | Blog de tecnología en español')
+    await expect(page).toHaveTitle('Tecnología, consolas y software | tecnofreak')
   })
 
   test('preserves and safely updates the search query', async ({ page }) => {

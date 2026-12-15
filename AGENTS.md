@@ -1,3 +1,7 @@
+## Working language
+
+- Use English as the working language.
+
 <!-- OPENWIKI:START -->
 
 ## OpenWiki
