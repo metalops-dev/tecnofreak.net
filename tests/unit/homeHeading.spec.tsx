@@ -9,7 +9,9 @@ vi.mock('payload', () => ({ getPayload: async () => ({ find }) }))
 vi.mock('@/components/AdBanner', () => ({ AdBanner: () => null }))
 vi.mock('@/components/PostCard', () => ({ PostCard: () => <article /> }))
 
-import HomePage from '@/app/(frontend)/page'
+import HomePage, { metadata } from '@/app/(frontend)/page'
+import { Footer } from '@/Footer/Component'
+import { siteConfig, websiteSchema } from '@/utilities/siteConfig'
 
 afterEach(() => {
   cleanup()
@@ -44,4 +46,34 @@ it.each([true, false])('renders one homepage heading when posts exist: %s', asyn
   })
   render(await HomePage())
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+})
+
+
+it('exposes consistent homepage metadata and visible editorial copy', async () => {
+  find.mockResolvedValue({ docs: [], totalDocs: 0 })
+  render(await HomePage())
+  expect(screen.getByRole('heading', { level: 1, name: /tecnofreak/ }).className).not.toContain(
+    'sr-only',
+  )
+  expect(screen.getByText(siteConfig.description)).toBeTruthy()
+  expect(metadata.title).toEqual({ absolute: siteConfig.homeTitle })
+  expect(metadata.description).toBe(siteConfig.description)
+  expect(metadata.alternates?.canonical).toBe('/')
+  expect(metadata.openGraph).toMatchObject({
+    title: siteConfig.homeTitle,
+    description: siteConfig.description,
+    siteName: 'tecnofreak',
+  })
+  expect(metadata.twitter).toMatchObject({
+    title: siteConfig.homeTitle,
+    description: siteConfig.description,
+  })
+  expect(websiteSchema.description).toBe(siteConfig.description)
+})
+
+it('excludes footer boilerplate from snippets without removing navigation', () => {
+  render(<Footer />)
+  expect(screen.getByRole('link', { name: 'Panel' }).closest('[data-nosnippet]')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Categorías' }).closest('[data-nosnippet]')).toBeTruthy()
+  expect(screen.getByText(/© .* tecnofreak/).closest('[data-nosnippet]')).toBeTruthy()
 })

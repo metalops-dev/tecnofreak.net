@@ -5,8 +5,9 @@ export const siteConfig = {
   language: 'es',
   locale: 'es_ES',
   tagline: 'Tecnología para explorar, crear y jugar.',
-  description: 'Noticias y guías en español sobre consolas, homebrew, software, producción musical y tecnología.',
-  homeTitle: 'Tecnología, consolas y software | tecnofreak',
+  description:
+    'Noticias, análisis y guías sobre tecnología, videojuegos, homebrew, software y producción musical. Explora la tecnología más allá de lo convencional.',
+  homeTitle: 'tecnofreak | Noticias de tecnología, consolas y software',
   socialImage: '/tecnofreak-social.jpg',
 } as const
 
@@ -30,5 +31,6 @@ export const websiteSchema = {
   alternateName: siteConfig.alternateName,
   url: canonicalURL('/'),
   inLanguage: siteConfig.language,
+  description: siteConfig.description,
   publisher,
 }
