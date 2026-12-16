@@ -4,7 +4,8 @@ on:
   pull_request:
     paths:
       - 'config/redirects.yaml'
-      - 'config/redirects.ts'
+      - 'src/config/redirects.ts'
+      - 'next.config.ts'
       - 'tests/unit/redirects.spec.ts'
       - '.github/workflows/redirects.yml'
       - 'package.json'
@@ -15,7 +16,8 @@ on:
     branches: [main]
     paths:
       - 'config/redirects.yaml'
-      - 'config/redirects.ts'
+      - 'src/config/redirects.ts'
+      - 'next.config.ts'
       - 'tests/unit/redirects.spec.ts'
       - '.github/workflows/redirects.yml'
       - 'package.json'

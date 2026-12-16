@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { parseRedirects, redirects } from '@tecnofreak/config/redirects'
+import { parseRedirects, redirects } from '@tecnofreak/src/config/redirects'
 
 describe('fixed redirects', () => {
   it('loads the configured YAML rules', async () => {
