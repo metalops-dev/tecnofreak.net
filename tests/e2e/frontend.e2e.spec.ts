@@ -12,6 +12,12 @@ test.describe('Frontend', () => {
     await expect(page).toHaveTitle('tecnofreak | Noticias de tecnología, consolas y software')
   })
 
+  test('redirects the former newsletter URL to RSS', async ({ request }) => {
+    const response = await request.get('/boletin-suscripcion', { maxRedirects: 0 })
+    expect(response.status()).toBe(308)
+    expect(response.headers().location).toBe('/rss.xml')
+  })
+
   test('preserves and safely updates the search query', async ({ page }) => {
     await page.goto('/search?q=ps5')
     const search = page.getByRole('searchbox', { name: 'Buscar noticias' })

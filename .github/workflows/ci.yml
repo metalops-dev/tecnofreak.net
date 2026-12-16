@@ -19,7 +19,7 @@ on:
       - 'postcss.config.js'
       - 'tailwind.config.mjs'
       - 'tsconfig.json'
-      - 'redirects.ts'
+      - 'config/**'
   workflow_dispatch:
 
 permissions:

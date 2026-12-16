@@ -1,0 +1,11 @@
+# Add one entry per permanent redirect, using paths on this site (not full URLs).
+# Paths must start with / and contain only letters, numbers, /, -, _, ., ~ or %.
+# Changes require a pull request and deployment. CMS redirects are managed separately.
+- from: /blog
+  to: /
+- from: /boletin-suscripcion
+  to: /rss.xml
+- from: /category/sony/ps5
+  to: /categorias/ps5
+- from: /category/nintendo/switch
+  to: /categorias/switch
