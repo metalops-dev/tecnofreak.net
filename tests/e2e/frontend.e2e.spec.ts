@@ -197,6 +197,20 @@ test.describe('Frontend', () => {
                   fields: { blockType: 'productBox', product: product.id },
                 },
                 {
+                  type: 'paragraph',
+                  direction: null,
+                  format: '',
+                  indent: 0,
+                  version: 1,
+                  children: [
+                    {
+                      type: 'text',
+                      text: 'Article text continues beside the product card. '.repeat(8),
+                      version: 1,
+                    },
+                  ],
+                },
+                {
                   type: 'block',
                   version: 2,
                   fields: {
@@ -224,6 +238,41 @@ test.describe('Frontend', () => {
       for (const width of [320, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`/${post.slug}`)
+        const inlineCard = page.locator('.payload-richtext article').first()
+        await expect(inlineCard).toBeVisible()
+        const inlineLayout = await inlineCard.evaluate((element) => {
+          const card = element.getBoundingClientRect()
+          const image = element.querySelector('img')!
+          const imageBounds = image.getBoundingClientRect()
+          const range = document.createRange()
+          range.selectNodeContents(element.nextElementSibling!)
+          const firstLine = range.getClientRects()[0]
+          return {
+            float: getComputedStyle(element).float,
+            cardWidth: card.width,
+            imageLeft: imageBounds.left,
+            imageRight: imageBounds.right,
+            cardLeft: card.left,
+            cardRight: card.right,
+            objectFit: getComputedStyle(image).objectFit,
+            firstLineTop: firstLine.top,
+            firstLineRight: firstLine.right,
+            cardTop: card.top,
+            cardBottom: card.bottom,
+          }
+        })
+        expect(inlineLayout.imageLeft).toBeGreaterThanOrEqual(inlineLayout.cardLeft)
+        expect(inlineLayout.imageRight).toBeLessThanOrEqual(inlineLayout.cardRight)
+        expect(inlineLayout.objectFit).toBe('contain')
+        if (width >= 640) {
+          expect(inlineLayout.float).toBe('right')
+          expect(inlineLayout.cardWidth).toBeCloseTo(224, 0)
+          expect(inlineLayout.firstLineTop).toBeLessThan(inlineLayout.cardBottom)
+          expect(inlineLayout.firstLineRight).toBeLessThanOrEqual(inlineLayout.cardLeft)
+        } else {
+          expect(inlineLayout.float).toBe('none')
+          expect(inlineLayout.firstLineTop).toBeGreaterThanOrEqual(inlineLayout.cardBottom)
+        }
         const card = page.locator('section[aria-label="Productos destacados"] article').first()
         await expect(card).toBeVisible()
         const dimensions = await card.evaluate((element) => {
@@ -317,15 +366,14 @@ test.describe('Frontend', () => {
         expect(inline.linkLeft).toBeGreaterThanOrEqual(0)
         expect(inline.linkRight).toBeLessThanOrEqual(width)
         expect(inline.scrollWidth).toBeLessThanOrEqual(inline.clientWidth)
+        expect(inline.titleSize).toBe('18px')
         expect({
           margin: inline.titleMargin,
-          size: inline.titleSize,
           padding: inline.listPadding,
           list: inline.listStyle,
           color: inline.featureColor,
         }).toEqual({
           margin: featured.titleMargin,
-          size: featured.titleSize,
           padding: featured.listPadding,
           list: featured.listStyle,
           color: featured.featureColor,
