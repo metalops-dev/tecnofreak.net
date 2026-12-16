@@ -2,6 +2,10 @@
 
 - Use English as the working language.
 
+## Pull requests
+
+- Use Conventional Commits format for pull request titles, for example `fix: correct product redirects` or `docs(ci): explain validation`.
+
 <!-- OPENWIKI:START -->
 
 ## OpenWiki
