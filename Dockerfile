@@ -20,7 +20,7 @@ COPY --chown=node:node public ./public
 COPY src ./src
 COPY scripts ./scripts
 COPY next.config.ts ./
-COPY redirects.ts ./
+COPY config ./config
 COPY tsconfig.json ./
 
 USER 1000:1000
