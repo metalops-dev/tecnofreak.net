@@ -22,6 +22,14 @@ import { GET as robots } from '@/app/(frontend)/robots.txt/route'
 import { GET as sitemap } from '@/app/(frontend)/(sitemaps)/pages-sitemap.xml/route'
 
 describe('SEO routes', () => {
+  it('redirects the former newsletter URL to the RSS feed', async () => {
+    expect(await redirects!()).toContainEqual({
+      source: '/boletin-suscripcion',
+      destination: '/rss.xml',
+      permanent: true,
+    })
+  })
+
   it('redirects legacy category links to their current category pages', async () => {
     expect(await redirects!()).toEqual(
       expect.arrayContaining([
