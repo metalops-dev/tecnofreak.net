@@ -13,7 +13,11 @@ export async function GET() {
       access(path.join(process.cwd(), 'public/media'), constants.W_OK),
       access(path.join(process.cwd(), '.next/cache'), constants.W_OK),
     ])
-    await (await payload).find({ collection: 'media', depth: 0, limit: 1 })
+    const cms = await payload
+    await Promise.all([
+      cms.find({ collection: 'media', depth: 0, limit: 1 }),
+      cms.find({ collection: 'posts', depth: 0, limit: 1 }),
+    ])
     const products = await fetch(new URL('/productos', getServerSideURL()), {
       redirect: 'manual',
       cache: 'no-store',
