@@ -16,3 +16,11 @@ it('links to Amazon without displaying a stored price', () => {
     '/dp/TEST?tag=',
   )
 })
+
+it('keeps the floating layout exclusive to inline cards', () => {
+  const product = { id: 1, title: 'Auriculares', asin: 'TEST' } as Product
+  const { container, rerender } = render(<ProductBoxBlock product={product} />)
+  expect(container.querySelector('article')!.className).not.toContain('sm:float-right')
+  rerender(<ProductBoxBlock product={product} inline />)
+  expect(container.querySelector('article')!.className).toContain('sm:float-right')
+})

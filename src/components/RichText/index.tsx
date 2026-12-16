@@ -103,7 +103,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
 		code: ({ node }) => <CodeBlock className="col-start-2" {...node.fields} />,
 		cta: ({ node }) => <CallToActionBlock {...node.fields} />,
 		keyTakeaways: ({ node }) => <KeyTakeawaysBlock {...node.fields} />,
-		productBox: ({ node }) => <ProductBoxBlock {...node.fields} />,
+		productBox: ({ node }) => <ProductBoxBlock {...node.fields} inline />,
 		quote: ({ node }) => <QuoteBlock {...node.fields} />,
 		youtube: ({ node }) => <YouTubeBlock {...node.fields} />,
 	},
@@ -121,7 +121,7 @@ export default function RichText(props: Props) {
 		<ConvertRichText
 			converters={jsxConverters}
 			className={cn(
-				"payload-richtext",
+				"payload-richtext flow-root",
 				{
 					container: enableGutter,
 					"max-w-none": !enableGutter,
