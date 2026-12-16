@@ -17,7 +17,7 @@ vi.mock('next-sitemap', () => ({
   getServerSideSitemap: (entries: unknown) => Response.json(entries),
 }))
 
-import { redirects } from '../../config/redirects'
+import { redirects } from '@tecnofreak/config/redirects'
 import { GET as robots } from '@/app/(frontend)/robots.txt/route'
 import { GET as sitemap } from '@/app/(frontend)/(sitemaps)/pages-sitemap.xml/route'
 

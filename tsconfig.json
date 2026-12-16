@@ -21,6 +21,7 @@
 		],
 		"paths": {
 			"@payload-config": ["./src/payload.config.ts"],
+			"@tecnofreak/*": ["./*"],
 			"react": ["./node_modules/@types/react"],
 			"@/*": ["./src/*"]
 		}

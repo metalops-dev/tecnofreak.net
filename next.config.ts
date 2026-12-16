@@ -6,7 +6,7 @@ import type { NextConfig } from "next";
 const __filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(__filename);
 
-import { redirects } from "./config/redirects";
+import { redirects } from "@tecnofreak/config/redirects";
 
 const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 	? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
