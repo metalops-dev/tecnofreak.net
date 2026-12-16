@@ -366,15 +366,14 @@ test.describe('Frontend', () => {
         expect(inline.linkLeft).toBeGreaterThanOrEqual(0)
         expect(inline.linkRight).toBeLessThanOrEqual(width)
         expect(inline.scrollWidth).toBeLessThanOrEqual(inline.clientWidth)
+        expect(inline.titleSize).toBe('18px')
         expect({
           margin: inline.titleMargin,
-          size: inline.titleSize,
           padding: inline.listPadding,
           list: inline.listStyle,
           color: inline.featureColor,
         }).toEqual({
           margin: featured.titleMargin,
-          size: featured.titleSize,
           padding: featured.listPadding,
           list: featured.listStyle,
           color: featured.featureColor,
