@@ -9,3 +9,5 @@
   to: /categorias/ps5
 - from: /category/nintendo/switch
   to: /categorias/switch
+- from: /2023
+  to: /
