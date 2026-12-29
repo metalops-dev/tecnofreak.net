@@ -21,6 +21,7 @@ import { formatDate } from '@/utilities/formatDate'
 import { generateMeta, generatePostMeta } from '@/utilities/generateMeta'
 import { canonicalURL, publisher, siteConfig } from '@/utilities/siteConfig'
 import { seoExcerpt } from '@/utilities/seoExcerpt'
+import { pickRelatedPosts } from '@/utilities/relatedPosts'
 import { randomProducts } from '@/utilities/randomProducts'
 
 function categoryPath(category: Category): Category[] {
@@ -100,7 +101,11 @@ export default async function PostPage({ slug }: { slug: string }) {
         ],
       },
     })
-    related = randomProducts(candidates.docs as Post[], 3)
+    related = pickRelatedPosts(
+      { categoryIDs: cats.map((category) => category.id), tagIDs: tags.map((tag) => tag.id) },
+      candidates.docs as Post[],
+      3,
+    )
   }
 
   let affiliate: Product[] = []
@@ -129,7 +134,7 @@ export default async function PostPage({ slug }: { slug: string }) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Article',
+        '@type': 'NewsArticle',
         '@id': articleURL,
         headline: post.title,
         description: post.meta?.description?.trim() || seoExcerpt(post.content),

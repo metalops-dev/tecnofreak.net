@@ -9,9 +9,10 @@ vi.mock('payload', () => ({
             docs: [
               { id: 1, slug: 'ps5' },
               { id: 2, slug: 'sin-uso' },
+              { id: 3, slug: 'pocos-articulos' },
             ],
           }
-        : { docs: [{ tags: [1] }, { tags: [{ id: 1 }] }] },
+        : { docs: [{ tags: [1] }, { tags: [{ id: 1 }] }, { tags: [1, 3] }] },
   }),
 }))
 vi.mock('next-sitemap', () => ({
@@ -21,7 +22,7 @@ vi.mock('next-sitemap', () => ({
 import { GET as tagsSitemap } from '@/app/(frontend)/(sitemaps)/tags-sitemap.xml/route'
 
 describe('tags sitemap', () => {
-  it('includes only tags used by published posts', async () => {
+  it('includes only tags with enough posts to be indexable', async () => {
     const entries = await (await tagsSitemap()).json()
     expect(entries).toEqual([{ loc: 'https://tecnofreak.net/etiquetas/ps5' }])
   })

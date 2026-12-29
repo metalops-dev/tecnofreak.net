@@ -53,10 +53,10 @@ describe('SEO routes', () => {
     expect(text).toContain('Disallow: /api\nAllow: /api/media/file/')
     expect(text).not.toContain('Disallow: /search')
   })
-  it('lists the tags sitemap in the sitemap index', async () => {
-    expect(await sitemapIndex().text()).toContain(
-      '<loc>https://tecnofreak.net/tags-sitemap.xml</loc>',
-    )
+  it('lists the tags and news sitemaps in the sitemap index', async () => {
+    const index = await sitemapIndex().text()
+    expect(index).toContain('<loc>https://tecnofreak.net/tags-sitemap.xml</loc>')
+    expect(index).toContain('<loc>https://tecnofreak.net/news-sitemap.xml</loc>')
   })
   it('includes static routes without duplicate CMS paths', async () => {
     const entries = await (await sitemap()).json()

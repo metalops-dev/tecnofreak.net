@@ -116,7 +116,7 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
           }}
           placeholder="Buscar productos o marcas…"
           aria-label="Buscar productos"
-          className="min-h-11 min-w-0 rounded-lg border border-rule bg-white px-4 text-sm text-ink placeholder:text-fog focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:col-span-2 lg:col-span-1"
+          className="min-h-11 min-w-0 border border-rule bg-white px-4 text-sm text-ink placeholder:text-fog focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:col-span-2 lg:col-span-1"
         />
         <select
           value={category}
@@ -125,7 +125,7 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
             setVisible(12)
           }}
           aria-label="Filtrar por categoría"
-          className="min-h-11 min-w-0 rounded-lg border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          className="min-h-11 min-w-0 border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
           <option value="">Todas las categorías</option>
           {categories.map(([id, name]) => (
@@ -141,7 +141,7 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
             setVisible(12)
           }}
           aria-label="Filtrar por marca"
-          className="min-h-11 min-w-0 rounded-lg border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          className="min-h-11 min-w-0 border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
           <option value="">Todas las marcas</option>
           {brands.map(([key, name]) => (
@@ -157,7 +157,7 @@ export const ProductsExplorer: React.FC<{ products: Product[] }> = ({ products }
             setVisible(12)
           }}
           aria-label="Ordenar productos"
-          className="min-h-11 min-w-0 rounded-lg border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+          className="min-h-11 min-w-0 border border-rule bg-white px-4 text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
         >
           <option value="name-asc">Nombre: A a Z</option>
           <option value="name-desc">Nombre: Z a A</option>

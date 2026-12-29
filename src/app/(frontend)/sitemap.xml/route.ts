@@ -10,6 +10,7 @@ export function GET() {
   <sitemap><loc>${siteURL}/posts-sitemap.xml</loc></sitemap>
   <sitemap><loc>${siteURL}/categories-sitemap.xml</loc></sitemap>
   <sitemap><loc>${siteURL}/tags-sitemap.xml</loc></sitemap>
+  <sitemap><loc>${siteURL}/news-sitemap.xml</loc></sitemap>
 </sitemapindex>`
 
   return new Response(xml, {

@@ -20,14 +20,27 @@ describe('taxonomy metadata', () => {
     expect(metadata.robots).toEqual({ index: false, follow: true })
   })
 
-  it('uses the tag title and falls back to the slug when it is missing', async () => {
-    find.mockResolvedValueOnce({ docs: [{ title: 'PlayStation 5' }] })
-    const params = Promise.resolve({ tag: 'ps5' })
-    const metadata = await tagMetadata({ params })
+  it('keeps well-populated tag pages indexable', async () => {
+    find.mockResolvedValueOnce({ docs: [{ id: 1, title: 'PlayStation 5' }] })
+    find.mockResolvedValueOnce({ docs: [], totalDocs: 5 })
+    const metadata = await tagMetadata({ params: Promise.resolve({ tag: 'ps5' }) })
     expect(metadata.title).toBe('Etiqueta: PlayStation 5')
     expect(metadata.description).toContain('PlayStation 5')
     expect(metadata.alternates?.canonical).toBe('/etiquetas/ps5')
+    expect(metadata.robots).toBeUndefined()
+  })
+
+  it('noindexes thin tag pages while keeping their links crawlable', async () => {
+    find.mockResolvedValueOnce({ docs: [{ id: 1, title: 'PlayStation 5' }] })
+    find.mockResolvedValueOnce({ docs: [], totalDocs: 1 })
+    const metadata = await tagMetadata({ params: Promise.resolve({ tag: 'ps5' }) })
+    expect(metadata.robots).toEqual({ index: false, follow: true })
+  })
+
+  it('falls back to the slug and noindex when the tag is missing', async () => {
     find.mockResolvedValueOnce({ docs: [] })
-    expect((await tagMetadata({ params })).title).toBe('Etiqueta: ps5')
+    const metadata = await tagMetadata({ params: Promise.resolve({ tag: 'ps5' }) })
+    expect(metadata.title).toBe('Etiqueta: ps5')
+    expect(metadata.robots).toEqual({ index: false, follow: true })
   })
 })
