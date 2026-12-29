@@ -24,7 +24,7 @@ export const ProductBoxBlock: React.FC<Props> = ({ product, inline = false }) =>
   return (
     <article
       className={cn(
-        '@container not-prose group my-6 break-words overflow-hidden border-t-2 border-teal bg-paper transition-colors duration-100 hover:bg-paper-2',
+        '@container not-prose group my-6 break-words overflow-hidden border-t-2 border-teal bg-paper transition-colors duration-100',
         inline &&
           'mx-auto max-w-64 sm:float-right sm:clear-right sm:mb-5 sm:ml-6 sm:mr-0 sm:mt-1 sm:w-56',
       )}

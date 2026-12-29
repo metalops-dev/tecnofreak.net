@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next/types'
 import { getPayload } from 'payload'
 import { PostRow } from '@/components/PostRow'
+import { isTagIndexable } from '@/utilities/tagIndexing'
 
 export const dynamic = 'force-dynamic'
 
@@ -91,14 +92,28 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     limit: 1,
     where: { slug: { equals: decodeURIComponent(tagSlug) } },
   })
-  const title = result.docs[0]?.title ?? decodeURIComponent(tagSlug)
+  const tag = result.docs[0]
+  const title = tag?.title ?? decodeURIComponent(tagSlug)
   const path = `/etiquetas/${encodeURIComponent(tagSlug)}`
   const description = `Artículos de tecnofreak sobre ${title}.`
+  let indexable = false
+  if (tag) {
+    const posts = await payload.find({
+      collection: 'posts',
+      depth: 0,
+      limit: 1,
+      overrideAccess: false,
+      where: {
+        and: [{ _status: { equals: 'published' } }, { tags: { equals: tag.id } }],
+      },
+    })
+    indexable = isTagIndexable(posts.totalDocs)
+  }
   return {
     title: `Etiqueta: ${title}`,
     description,
     openGraph: mergeOpenGraph({ title: `Etiqueta: ${title}`, description, url: path }),
-    robots: !result.docs[0] ? { index: false, follow: true } : undefined,
+    robots: indexable ? undefined : { index: false, follow: true },
     alternates: { canonical: `/etiquetas/${encodeURIComponent(tagSlug)}` },
   }
 }

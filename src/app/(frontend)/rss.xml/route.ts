@@ -1,6 +1,7 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { canonicalURL, siteConfig } from '@/utilities/siteConfig'
+import { seoExcerpt } from '@/utilities/seoExcerpt'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,13 +25,13 @@ export async function GET() {
     overrideAccess: false,
     sort: '-publishedAt',
     where: { _status: { equals: 'published' } },
-    select: { title: true, slug: true, meta: true, publishedAt: true },
+    select: { title: true, slug: true, meta: true, publishedAt: true, content: true },
   })
 
   const items = posts.docs
     .map((post) => {
       const url = escapeXml(canonicalURL(`/${encodeURIComponent(post.slug)}`))
-      const description = post.meta?.description ?? ''
+      const description = post.meta?.description?.trim() || seoExcerpt(post.content) || ''
       return `    <item>
       <title>${escapeXml(post.title)}</title>
       <link>${url}</link>

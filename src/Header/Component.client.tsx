@@ -99,7 +99,7 @@ export function HeaderClient() {
                     aria-current={isActive(href) ? 'page' : undefined}
                     onClick={() => setOpen(false)}
                     className={`flex min-h-11 items-center rounded-md px-3 text-base font-medium transition-colors ${
-                      isActive(href) ? 'bg-teal-soft text-teal' : 'text-ink hover:bg-paper-2'
+                      isActive(href) ? 'bg-teal-soft text-ink' : 'text-ink hover:bg-paper-2'
                     }`}
                   >
                     {label}

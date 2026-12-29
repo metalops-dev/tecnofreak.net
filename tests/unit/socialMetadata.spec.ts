@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { generateMeta, generatePostMeta } from '@/utilities/generateMeta'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import type { Media, Post } from '@/payload-types'
+import { publisher, websiteSchema } from '@/utilities/siteConfig'
 
 const media = (url: string, og?: string) => ({ url, sizes: { og: { url: og } } }) as Media
 
@@ -84,6 +85,27 @@ describe('social metadata', () => {
     } as Post
     expect((await generatePostMeta(post)).openGraph).toMatchObject({
       images: [{ url: 'https://tecnofreak.net/meta-og.jpg', alt: 'Artículo' }],
+    })
+  })
+
+  it('drops trailing title separators before appending the site suffix', async () => {
+    const metadata = await generateMeta({
+      doc: { title: 'IK Multimedia TONEX Board |', slug: 'tonex' },
+    })
+    expect(metadata.title).toBe('IK Multimedia TONEX Board')
+  })
+
+  it('publishes a publisher logo and site search action for rich results', () => {
+    expect(publisher.logo).toMatchObject({
+      '@type': 'ImageObject',
+      url: 'https://tecnofreak.net/logo.png',
+      width: 512,
+      height: 512,
+    })
+    expect(websiteSchema.potentialAction).toMatchObject({
+      '@type': 'SearchAction',
+      target: { urlTemplate: 'https://tecnofreak.net/search?q={search_term_string}' },
+      'query-input': 'required name=search_term_string',
     })
   })
 

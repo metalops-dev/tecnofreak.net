@@ -19,7 +19,20 @@ afterEach(() => {
 })
 
 it('keeps topic and guide links available on mobile', async () => {
-  find.mockImplementation(({ collection, limit }) => {
+  find.mockImplementation(({ collection, limit, where }) => {
+    const guideSlugs = where?.and?.find((clause: { slug?: { in?: string[] } }) => clause.slug?.in)
+      ?.slug?.in
+    if (guideSlugs) {
+      return {
+        docs: [
+          {
+            id: 99,
+            title: 'Guía vigente',
+            slug: 'poops-ps5-java-1-1-exploit-bd-j-y-cargador-elf-en-ps5',
+          },
+        ],
+      }
+    }
     if (collection === 'categories' || limit === 0) return { docs: [] }
     return {
       docs: Array.from({ length: 5 }, (_, id) => ({
@@ -34,6 +47,10 @@ it('keeps topic and guide links available on mobile', async () => {
   const topics = screen.getByRole('heading', { name: 'Temas' })
   expect(topics.closest('aside')?.className).not.toContain('hidden')
   expect(screen.getByRole('heading', { name: 'Guías esenciales' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Guía vigente' }).getAttribute('href')).toBe(
+    '/poops-ps5-java-1-1-exploit-bd-j-y-cargador-elf-en-ps5',
+  )
+  expect(document.querySelector('a[href="/xfer-records-serum-2-novedades-review"]')).toBeNull()
 })
 
 it.each([true, false])('renders one homepage heading when posts exist: %s', async (hasPosts) => {
@@ -47,7 +64,6 @@ it.each([true, false])('renders one homepage heading when posts exist: %s', asyn
   render(await HomePage())
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
 })
-
 
 it('exposes consistent homepage metadata and visible editorial copy', async () => {
   find.mockResolvedValue({ docs: [], totalDocs: 0 })

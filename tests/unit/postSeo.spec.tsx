@@ -39,6 +39,7 @@ it('keeps visible authors, breadcrumbs, and structured data aligned without a te
   )
   const script = container.querySelector('script[type="application/ld+json"]')
   const graph = JSON.parse(script!.textContent!)['@graph']
+  expect(graph[0]['@type']).toBe('NewsArticle')
   expect(graph[0].author).toEqual([{ '@type': 'Person', name: 'Autora' }])
   expect(graph[0]).not.toHaveProperty('dateModified')
   expect(graph[1].itemListElement.map((item: { name: string }) => item.name)).toEqual([

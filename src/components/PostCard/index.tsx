@@ -34,6 +34,7 @@ export const PostCard: React.FC<{
             {hero ? (
               <Media
                 resource={hero}
+                alt={hero.alt?.trim() || post.title}
                 className="absolute inset-0 h-full w-full"
                 imgClassName="absolute inset-0 h-full w-full object-cover"
                 size="(min-width: 768px) 12vw, 30vw"
@@ -73,6 +74,7 @@ export const PostCard: React.FC<{
           {hero ? (
             <Media
               resource={hero}
+              alt={hero.alt?.trim() || post.title}
               className="absolute inset-0 h-full w-full"
               imgClassName={`absolute inset-0 h-full w-full ${lead ? 'object-contain' : 'object-cover'}`}
               size={lead ? '(min-width: 768px) 60vw, 100vw' : '(min-width: 768px) 30vw, 100vw'}

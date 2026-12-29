@@ -20,6 +20,7 @@ vi.mock('next-sitemap', () => ({
 import { redirects } from '@tecnofreak/src/config/redirects'
 import { GET as robots } from '@/app/(frontend)/robots.txt/route'
 import { GET as sitemap } from '@/app/(frontend)/(sitemaps)/pages-sitemap.xml/route'
+import { GET as sitemapIndex } from '@/app/(frontend)/sitemap.xml/route'
 
 describe('SEO routes', () => {
   it('redirects the former newsletter URL to the RSS feed', async () => {
@@ -51,6 +52,11 @@ describe('SEO routes', () => {
     const text = await robots().text()
     expect(text).toContain('Disallow: /api\nAllow: /api/media/file/')
     expect(text).not.toContain('Disallow: /search')
+  })
+  it('lists the tags and news sitemaps in the sitemap index', async () => {
+    const index = await sitemapIndex().text()
+    expect(index).toContain('<loc>https://tecnofreak.net/tags-sitemap.xml</loc>')
+    expect(index).toContain('<loc>https://tecnofreak.net/news-sitemap.xml</loc>')
   })
   it('includes static routes without duplicate CMS paths', async () => {
     const entries = await (await sitemap()).json()

@@ -7,7 +7,7 @@ export function NewsletterBanner() {
       className="mt-12 border-y-2 border-teal bg-teal-soft px-5 py-6 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-7"
     >
       <div>
-        <p className="kicker text-teal">Mantente al día</p>
+        <p className="kicker text-fog">Mantente al día</p>
         <h2
           id="newsletter-banner-title"
           className="font-display mt-2 text-xl font-bold tracking-tight text-ink"
