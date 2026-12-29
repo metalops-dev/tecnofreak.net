@@ -13,23 +13,11 @@ const SECONDARY = 3
 const FEED = 9
 const TOP_TAGS = 12
 
-const ESSENTIAL_GUIDES = [
-  {
-    href: '/xfer-records-serum-2-novedades-review',
-    title: 'Serum 2: review, novedades y guía completa',
-  },
-  {
-    href: '/poops-ps5-java-v1-1-exploit-bd-j-para-ps5-guia',
-    title: 'PS5: guía del exploit BD-J Poops-PS5-Java',
-  },
-  {
-    href: '/ps5-linux-ssd-m2-andy-nguyen-theflow',
-    title: 'PS5 con Linux: soporte para SSD M.2',
-  },
-  {
-    href: '/swiss-v06r2041-gamecube-update',
-    title: 'GameCube: actualización de Swiss',
-  },
+const ESSENTIAL_GUIDE_SLUGS = [
+  'serum-2-de-xfer-records-motores-de-sintesis-y-flujo-de-trabajo',
+  'poops-ps5-java-1-1-exploit-bd-j-y-cargador-elf-en-ps5',
+  'ps5-con-linux-y-soporte-para-ssd-m-2-guia-y-detalles',
+  'swiss-v0-6r2041-para-gamecube-novedades-y-funciones',
 ]
 
 export const metadata: Metadata = {
@@ -52,7 +40,7 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const payload = await getPayload({ config: configPromise })
 
-  const [featuredSet, allPosts, categoriesSet] = await Promise.all([
+  const [featuredSet, allPosts, categoriesSet, guidesSet] = await Promise.all([
     payload.find({
       collection: 'posts',
       draft: false,
@@ -85,10 +73,26 @@ export default async function HomePage() {
       depth: 0,
       sort: 'title',
     }),
+    payload.find({
+      collection: 'posts',
+      draft: false,
+      depth: 0,
+      limit: ESSENTIAL_GUIDE_SLUGS.length,
+      overrideAccess: false,
+      where: {
+        and: [{ _status: { equals: 'published' } }, { slug: { in: ESSENTIAL_GUIDE_SLUGS } }],
+      },
+      select: { title: true, slug: true },
+    }),
   ])
 
   const posts = featuredSet.docs
   const featured = posts[0]
+  const guidesBySlug = new Map(guidesSet.docs.map((post) => [post.slug, post]))
+  const guides = ESSENTIAL_GUIDE_SLUGS.flatMap((slug) => {
+    const guide = guidesBySlug.get(slug)
+    return guide?.slug && guide.title ? [{ title: guide.title, slug: guide.slug }] : []
+  })
   const secondary = posts.slice(1, 1 + SECONDARY)
   const feed = posts.slice(1 + SECONDARY)
 
@@ -109,7 +113,10 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, '\\u003c') }}
+      />
       <section aria-labelledby="home-title" className="border-b border-rule pt-6 pb-5">
         <h1 id="home-title" className="font-display text-xl font-bold tracking-tight sm:text-2xl">
           tecnofreak: tecnología para explorar, crear y jugar
@@ -183,26 +190,28 @@ export default async function HomePage() {
                   Todas las categorías
                 </Link>
               </p>
-              <section
-                className="mt-8 border-t-2 border-teal pt-5"
-                aria-labelledby="essential-guides"
-              >
-                <h2 id="essential-guides" className="kicker text-fog">
-                  Guías esenciales
-                </h2>
-                <ul className="m-0 mt-3 list-none divide-y divide-rule border-y border-rule p-0">
-                  {ESSENTIAL_GUIDES.map((guide) => (
-                    <li key={guide.href}>
-                      <Link
-                        href={guide.href}
-                        className="block py-3 text-sm font-semibold leading-snug text-ink transition-colors hover:text-teal"
-                      >
-                        {guide.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              {guides.length > 0 && (
+                <section
+                  className="mt-8 border-t-2 border-teal pt-5"
+                  aria-labelledby="essential-guides"
+                >
+                  <h2 id="essential-guides" className="kicker text-fog">
+                    Guías esenciales
+                  </h2>
+                  <ul className="m-0 mt-3 list-none divide-y divide-rule border-y border-rule p-0">
+                    {guides.map((guide) => (
+                      <li key={guide.slug}>
+                        <Link
+                          href={`/${guide.slug}`}
+                          className="block py-3 text-sm font-semibold leading-snug text-ink transition-colors hover:text-teal"
+                        >
+                          {guide.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               <div className="mt-8 border border-rule bg-paper-2 p-5">
                 <p className="kicker text-teal">RSS</p>
                 <p className="mt-2 text-sm leading-relaxed text-fog">

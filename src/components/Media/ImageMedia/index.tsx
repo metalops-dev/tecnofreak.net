@@ -62,7 +62,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
 
     width = fullWidth!
     height = fullHeight!
-    alt = altFromResource || ''
+    alt = altFromProps ?? altFromResource ?? ''
 
     src = getMediaUrl(url)
   }

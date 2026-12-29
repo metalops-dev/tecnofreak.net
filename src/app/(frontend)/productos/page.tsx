@@ -30,11 +30,6 @@ export default async function Productos() {
       </header>
 
       <ProductsExplorer products={products.docs} />
-
-      <p className="mt-10 max-w-2xl text-sm leading-relaxed text-fog">
-        Como afiliado de Amazon, tecnofreak percibe una comisión por las compras cualificadas. Esto
-        no afecta al precio que pagas.
-      </p>
     </div>
   )
 }

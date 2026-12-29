@@ -243,6 +243,7 @@ export default async function PostPage({ slug }: { slug: string }) {
           <div className="mt-8">
             <Media
               resource={hero}
+              alt={hero.alt?.trim() || post.title}
               className="w-full"
               loading="eager"
               priority

@@ -14,13 +14,22 @@ export const siteConfig = {
 export const canonicalURL = (path: string) => new URL(path, siteConfig.url).href
 
 export const normalizeSeoTitle = (title: string) =>
-  title.replace(/\s*\|\s*(?:tecnofreak(?:\.net)?|Payload Website Template)\s*$/i, '').trim() || siteConfig.name
+  title
+    .replace(/\s*\|\s*(?:tecnofreak(?:\.net)?|Payload Website Template)\s*$/i, '')
+    .replace(/[\s|–—-]+$/u, '')
+    .trim() || siteConfig.name
 
 export const publisher = {
   '@type': 'Organization',
   '@id': canonicalURL('/#publisher'),
   name: siteConfig.name,
   url: canonicalURL('/'),
+  logo: {
+    '@type': 'ImageObject',
+    url: canonicalURL('/logo.png'),
+    width: 512,
+    height: 512,
+  },
 }
 
 export const websiteSchema = {
@@ -33,4 +42,12 @@ export const websiteSchema = {
   inLanguage: siteConfig.language,
   description: siteConfig.description,
   publisher,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${siteConfig.url}/search?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
 }
