@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Next.js is built in CI; the compiled .next directory is supplied as build context.
-FROM node:26.15.0-bookworm-slim AS base
+FROM node:26.15.1-bookworm-slim AS base
 WORKDIR /app
 
 FROM base AS dependencies
