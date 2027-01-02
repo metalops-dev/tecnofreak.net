@@ -10,10 +10,14 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
-    revalidateTag('posts', 'max')
-    revalidatePath('/etiquetas/[tag]', 'page')
-    revalidatePath('/posts/page/[pageNumber]', 'page')
-    revalidatePath('/posts/year/[year]', 'page')
+    try {
+      revalidateTag('posts', 'max')
+      revalidatePath('/etiquetas/[tag]', 'page')
+      revalidatePath('/posts/page/[pageNumber]', 'page')
+      revalidatePath('/posts/year/[year]', 'page')
+    } catch {
+      // No Next request store (CLI, scripts, tests).
+    }
     if (
       previousDoc?._status === 'published' &&
       doc._status === 'published' &&
@@ -51,10 +55,14 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = async ({
 
 export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
-    revalidateTag('posts', 'max')
-    revalidatePath('/etiquetas/[tag]', 'page')
-    revalidatePath('/posts/page/[pageNumber]', 'page')
-    revalidatePath('/posts/year/[year]', 'page')
+    try {
+      revalidateTag('posts', 'max')
+      revalidatePath('/etiquetas/[tag]', 'page')
+      revalidatePath('/posts/page/[pageNumber]', 'page')
+      revalidatePath('/posts/year/[year]', 'page')
+    } catch {
+      // No Next request store (CLI, scripts, tests).
+    }
     const path = `/${doc?.slug}`
 
     revalidatePath(path)

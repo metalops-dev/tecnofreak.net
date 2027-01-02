@@ -10,9 +10,13 @@ export const revalidateCollection = (
 ): CollectionAfterChangeHook & CollectionAfterDeleteHook => {
   const hook = ({ doc, req: { context } }: Parameters<CollectionAfterChangeHook>[0]) => {
     if (!context.disableRevalidate) {
-      revalidateTag(tag, 'max')
-      for (const path of options.paths ?? []) {
-        revalidatePath(path, 'page')
+      try {
+        revalidateTag(tag, 'max')
+        for (const path of options.paths ?? []) {
+          revalidatePath(path, 'page')
+        }
+      } catch {
+        // No Next request store (CLI, scripts, tests).
       }
     }
     return doc
