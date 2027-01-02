@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import { siteConfig } from '@/utilities/siteConfig'
 import { isTagIndexable } from '@/utilities/tagIndexing'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const payload = await getPayload({ config })

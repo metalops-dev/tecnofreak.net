@@ -18,7 +18,7 @@ const ESSENTIAL_GUIDE_SLUGS = [
   'swiss-v0-6r2041-para-gamecube-novedades-y-funciones',
 ]
 
-export const revalidate = 300
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: { absolute: siteConfig.homeTitle },

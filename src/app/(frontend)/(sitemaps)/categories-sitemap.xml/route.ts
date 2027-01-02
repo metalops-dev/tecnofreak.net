@@ -3,7 +3,7 @@ import { getServerSideSitemap } from 'next-sitemap'
 import { getPayload } from 'payload'
 import { siteConfig } from '@/utilities/siteConfig'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const payload = await getPayload({ config })

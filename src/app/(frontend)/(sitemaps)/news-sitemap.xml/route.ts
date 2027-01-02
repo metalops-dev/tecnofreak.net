@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { siteConfig } from '@/utilities/siteConfig'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 const escapeXml = (value: string) =>
   value
