@@ -53,7 +53,7 @@ jobs:
 
   pr-build:
     needs: changes
-    if: needs.changes.outputs.docs-only != 'true'
+    if: github.event_name == 'pull_request' && needs.changes.outputs.docs-only != 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -121,14 +121,16 @@ jobs:
       - name: Build application
         run: pnpm build
 
+      # A tarball keeps the pnpm symlinks inside .next/standalone/node_modules;
+      # upload-artifact dereferences them into plain directories.
+      - name: Archive application build
+        run: tar -czf next-build.tar.gz --exclude=.next/cache .next
+
       - name: Upload application build
         uses: actions/upload-artifact@v7.0.2
         with:
           name: next-build
-          path: |
-            .next
-            !.next/cache
-          include-hidden-files: true
+          path: next-build.tar.gz
           if-no-files-found: error
           retention-days: 1
 
@@ -176,7 +178,9 @@ jobs:
       - uses: actions/download-artifact@v8.0.2
         with:
           name: next-build
-          path: .next
+
+      - name: Extract application build
+        run: tar -xzf next-build.tar.gz
 
       - name: Install Playwright browser
         run: pnpm exec playwright install --with-deps chromium firefox
@@ -222,7 +226,9 @@ jobs:
       - uses: actions/download-artifact@v8.0.2
         with:
           name: next-build
-          path: .next
+
+      - name: Extract application build
+        run: tar -xzf next-build.tar.gz
 
       - uses: pnpm/action-setup@v6.1.1
       - uses: actions/setup-node@v7.2.0
@@ -249,12 +255,27 @@ jobs:
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
+          target: runtime
           load: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: |
             ghcr.io/${{ github.repository }}:ci-${{ github.sha }}
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build migration image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          target: migrate
+          load: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: |
+            ghcr.io/${{ github.repository }}-migrate:ci-${{ github.sha }}
+            ghcr.io/${{ github.repository }}-migrate:latest
+            ghcr.io/${{ github.repository }}-migrate:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -285,7 +306,7 @@ jobs:
             -e DATABASE_URL="$DATABASE_URL" \
             -e PAYLOAD_SECRET="$PAYLOAD_SECRET" \
             -e NEXT_PUBLIC_SERVER_URL="$NEXT_PUBLIC_SERVER_URL" \
-            ghcr.io/${{ github.repository }}:ci-${{ github.sha }} \
+            ghcr.io/${{ github.repository }}-migrate:ci-${{ github.sha }} \
             ./node_modules/.bin/payload migrate:status
 
   pr-check:
@@ -407,12 +428,27 @@ jobs:
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
+          target: runtime
           load: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: |
             ghcr.io/${{ github.repository }}:ci-${{ github.sha }}
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build migration image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          target: migrate
+          load: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: |
+            ghcr.io/${{ github.repository }}-migrate:ci-${{ github.sha }}
+            ghcr.io/${{ github.repository }}-migrate:latest
+            ghcr.io/${{ github.repository }}-migrate:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -443,5 +479,5 @@ jobs:
             -e DATABASE_URL="$DATABASE_URL" \
             -e PAYLOAD_SECRET="$PAYLOAD_SECRET" \
             -e NEXT_PUBLIC_SERVER_URL="$NEXT_PUBLIC_SERVER_URL" \
-            ghcr.io/${{ github.repository }}:ci-${{ github.sha }} \
+            ghcr.io/${{ github.repository }}-migrate:ci-${{ github.sha }} \
             ./node_modules/.bin/payload migrate:status

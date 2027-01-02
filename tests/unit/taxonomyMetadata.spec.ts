@@ -9,7 +9,9 @@ import { generateMetadata as tagMetadata } from '@/app/(frontend)/etiquetas/[tag
 
 describe('taxonomy metadata', () => {
   it('uses the category title and preserves the noindex rule for expanded listings', async () => {
-    find.mockResolvedValueOnce({ docs: [{ title: 'Inteligencia artificial' }] })
+    find.mockResolvedValueOnce({
+      docs: [{ title: 'Inteligencia artificial', slug: 'inteligencia-artificial' }],
+    })
     const metadata = await categoryMetadata({
       params: Promise.resolve({ category: 'inteligencia-artificial' }),
       searchParams: Promise.resolve({ all: '1' }),

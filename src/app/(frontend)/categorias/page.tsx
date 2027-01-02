@@ -2,6 +2,7 @@ import configPromise from '@payload-config'
 import Link from 'next/link'
 import type { Metadata } from 'next/types'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { Media } from '@/components/Media'
 import type { Category } from '@/payload-types'
 
@@ -23,25 +24,34 @@ function descendantIDs(categoryID: number, children: Map<number, number[]>) {
   return ids
 }
 
+const getCategoryDirectory = cachedQuery(
+  async () => {
+    const payload = await getPayload({ config: configPromise })
+    const [categories, posts] = await Promise.all([
+      payload.find({
+        collection: 'categories',
+        depth: 1,
+        limit: 0,
+        sort: 'title',
+      }),
+      payload.find({
+        collection: 'posts',
+        draft: false,
+        depth: 0,
+        limit: 0,
+        overrideAccess: false,
+        select: { categories: true },
+        where: { _status: { equals: 'published' } },
+      }),
+    ])
+    return { categories, posts }
+  },
+  ['category-directory'],
+  { tags: ['categories', 'posts'], revalidate: 300 },
+)
+
 export default async function Categorias() {
-  const payload = await getPayload({ config: configPromise })
-  const [categories, posts] = await Promise.all([
-    payload.find({
-      collection: 'categories',
-      depth: 1,
-      limit: 0,
-      sort: 'title',
-    }),
-    payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 0,
-      limit: 0,
-      overrideAccess: false,
-      select: { categories: true },
-      where: { _status: { equals: 'published' } },
-    }),
-  ])
+  const { categories, posts } = await getCategoryDirectory()
 
   const children = new Map<number, number[]>()
   for (const category of categories.docs) {

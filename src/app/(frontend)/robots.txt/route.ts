@@ -1,7 +1,5 @@
 import { siteConfig } from '@/utilities/siteConfig'
 
-export const dynamic = 'force-dynamic'
-
 export function GET() {
   const siteURL = siteConfig.url
   const body = `User-agent: *

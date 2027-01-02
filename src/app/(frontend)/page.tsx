@@ -4,10 +4,9 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { AdBanner } from '@/components/AdBanner'
 import { PostCard } from '@/components/PostCard'
-
-export const dynamic = 'force-dynamic'
 
 const SECONDARY = 3
 const FEED = 9
@@ -19,6 +18,8 @@ const ESSENTIAL_GUIDE_SLUGS = [
   'ps5-con-linux-y-soporte-para-ssd-m-2-guia-y-detalles',
   'swiss-v0-6r2041-para-gamecube-novedades-y-funciones',
 ]
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: { absolute: siteConfig.homeTitle },
@@ -37,54 +38,62 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function HomePage() {
-  const payload = await getPayload({ config: configPromise })
+const getHomeData = cachedQuery(
+  async () => {
+    const payload = await getPayload({ config: configPromise })
+    const [featuredSet, allPosts, categoriesSet, guidesSet] = await Promise.all([
+      payload.find({
+        collection: 'posts',
+        draft: false,
+        depth: 1,
+        limit: 1 + SECONDARY + FEED,
+        overrideAccess: false,
+        sort: '-publishedAt',
+        where: { _status: { equals: 'published' } },
+        select: {
+          title: true,
+          slug: true,
+          heroImage: true,
+          meta: true,
+          categories: true,
+          publishedAt: true,
+        },
+      }),
+      payload.find({
+        collection: 'posts',
+        draft: false,
+        depth: 0,
+        limit: 0,
+        overrideAccess: false,
+        where: { _status: { equals: 'published' } },
+        select: { categories: true },
+      }),
+      payload.find({
+        collection: 'categories',
+        limit: 0,
+        depth: 0,
+        sort: 'title',
+      }),
+      payload.find({
+        collection: 'posts',
+        draft: false,
+        depth: 0,
+        limit: ESSENTIAL_GUIDE_SLUGS.length,
+        overrideAccess: false,
+        where: {
+          and: [{ _status: { equals: 'published' } }, { slug: { in: ESSENTIAL_GUIDE_SLUGS } }],
+        },
+        select: { title: true, slug: true },
+      }),
+    ])
+    return { featuredSet, allPosts, categoriesSet, guidesSet }
+  },
+  ['home-data'],
+  { tags: ['posts', 'categories'], revalidate: 300 },
+)
 
-  const [featuredSet, allPosts, categoriesSet, guidesSet] = await Promise.all([
-    payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 1,
-      limit: 1 + SECONDARY + FEED,
-      overrideAccess: false,
-      sort: '-publishedAt',
-      where: { _status: { equals: 'published' } },
-      select: {
-        title: true,
-        slug: true,
-        heroImage: true,
-        meta: true,
-        categories: true,
-        publishedAt: true,
-      },
-    }),
-    payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 0,
-      limit: 0,
-      overrideAccess: false,
-      where: { _status: { equals: 'published' } },
-      select: { categories: true },
-    }),
-    payload.find({
-      collection: 'categories',
-      limit: 0,
-      depth: 0,
-      sort: 'title',
-    }),
-    payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 0,
-      limit: ESSENTIAL_GUIDE_SLUGS.length,
-      overrideAccess: false,
-      where: {
-        and: [{ _status: { equals: 'published' } }, { slug: { in: ESSENTIAL_GUIDE_SLUGS } }],
-      },
-      select: { title: true, slug: true },
-    }),
-  ])
+export default async function HomePage() {
+  const { featuredSet, allPosts, categoriesSet, guidesSet } = await getHomeData()
 
   const posts = featuredSet.docs
   const featured = posts[0]

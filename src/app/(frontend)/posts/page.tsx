@@ -1,6 +1,7 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next/types'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { PostsArchive } from '@/components/PostsArchive'
 
 import { getYearCounts } from '@/utilities/getYearCounts'
@@ -9,20 +10,28 @@ export const dynamic = 'force-dynamic'
 
 const PER_PAGE = 24
 
-export default async function Page() {
-  const payload = await getPayload({ config: configPromise })
+const getPostsPageData = cachedQuery(
+  async () => {
+    const payload = await getPayload({ config: configPromise })
+    const [posts, yearCounts] = await Promise.all([
+      payload.find({
+        collection: 'posts',
+        depth: 1,
+        limit: PER_PAGE,
+        overrideAccess: false,
+        sort: '-publishedAt',
+        where: { _status: { equals: 'published' } },
+      }),
+      getYearCounts(),
+    ])
+    return { posts, yearCounts }
+  },
+  ['posts-page-1'],
+  { tags: ['posts'], revalidate: 300 },
+)
 
-  const [posts, yearCounts] = await Promise.all([
-    payload.find({
-      collection: 'posts',
-      depth: 1,
-      limit: PER_PAGE,
-      overrideAccess: false,
-      sort: '-publishedAt',
-      where: { _status: { equals: 'published' } },
-    }),
-    getYearCounts(),
-  ])
+export default async function Page() {
+  const { posts, yearCounts } = await getPostsPageData()
 
   return (
     <PostsArchive

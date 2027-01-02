@@ -6,7 +6,7 @@ import { PostsArchive } from '@/components/PostsArchive'
 
 import { getYearCounts } from '@/utilities/getYearCounts'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 type Args = {
   params: Promise<{
