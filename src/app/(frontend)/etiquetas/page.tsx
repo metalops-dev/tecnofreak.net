@@ -1,12 +1,12 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next/types'
-import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { TagsDirectory } from '@/components/TagsDirectory'
 
 export const dynamic = 'force-dynamic'
 
-const getTagDirectory = unstable_cache(
+const getTagDirectory = cachedQuery(
   async () => {
     const payload = await getPayload({ config: configPromise })
     const [tags, posts] = await Promise.all([

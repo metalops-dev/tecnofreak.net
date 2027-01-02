@@ -1,12 +1,12 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next/types'
-import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { ProductsExplorer } from '@/components/ProductsExplorer'
 
 export const dynamic = 'force-dynamic'
 
-const getProducts = unstable_cache(
+const getProducts = cachedQuery(
   async () => {
     const payload = await getPayload({ config: configPromise })
     return payload.find({

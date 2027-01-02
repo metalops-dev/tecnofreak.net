@@ -1,6 +1,6 @@
 import configPromise from '@payload-config'
-import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { canonicalURL, siteConfig } from '@/utilities/siteConfig'
 import { seoExcerpt } from '@/utilities/seoExcerpt'
 
@@ -15,7 +15,7 @@ function escapeXml(s: string): string {
     .replace(/'/g, '&apos;')
 }
 
-const getRssPosts = unstable_cache(
+const getRssPosts = cachedQuery(
   async () => {
     const payload = await getPayload({ config: configPromise })
     return payload.find({

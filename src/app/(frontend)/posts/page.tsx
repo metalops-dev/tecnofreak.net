@@ -1,7 +1,7 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next/types'
-import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { PostsArchive } from '@/components/PostsArchive'
 
 import { getYearCounts } from '@/utilities/getYearCounts'
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 
 const PER_PAGE = 24
 
-const getPostsPageData = unstable_cache(
+const getPostsPageData = cachedQuery(
   async () => {
     const payload = await getPayload({ config: configPromise })
     const [posts, yearCounts] = await Promise.all([

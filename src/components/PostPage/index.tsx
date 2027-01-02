@@ -1,9 +1,9 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
-import { unstable_cache } from 'next/cache'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { getPayload, type Where } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { cache } from 'react'
 import { ProductBoxBlock } from '@/blocks/ProductBox/Component'
 import { AdBanner } from '@/components/AdBanner'
@@ -26,7 +26,7 @@ import { pickRelatedPosts } from '@/utilities/relatedPosts'
 import { randomProducts } from '@/utilities/randomProducts'
 import { seededRandom } from '@/utilities/seededRandom'
 
-const getRelatedCandidates = unstable_cache(
+const getRelatedCandidates = cachedQuery(
   async (slug: string, categoryIDs: number[], tagIDs: number[]): Promise<Post[]> => {
     const payload = await getPayload({ config: configPromise })
     const sameTopics: Where[] = [
@@ -64,7 +64,7 @@ const getRelatedCandidates = unstable_cache(
   { tags: ['posts'], revalidate: 300 },
 )
 
-const getAffiliateProducts = unstable_cache(
+const getAffiliateProducts = cachedQuery(
   async (): Promise<Product[]> => {
     const payload = await getPayload({ config: configPromise })
     const products = await payload.find({

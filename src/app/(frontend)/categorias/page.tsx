@@ -1,8 +1,8 @@
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import type { Metadata } from 'next/types'
-import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { Media } from '@/components/Media'
 import type { Category } from '@/payload-types'
 
@@ -24,7 +24,7 @@ function descendantIDs(categoryID: number, children: Map<number, number[]>) {
   return ids
 }
 
-const getCategoryDirectory = unstable_cache(
+const getCategoryDirectory = cachedQuery(
   async () => {
     const payload = await getPayload({ config: configPromise })
     const [categories, posts] = await Promise.all([

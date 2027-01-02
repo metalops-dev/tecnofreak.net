@@ -1,10 +1,10 @@
 import { siteConfig, websiteSchema } from '@/utilities/siteConfig'
 import type { Metadata } from 'next'
-import { unstable_cache } from 'next/cache'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import configPromise from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
+import { cachedQuery } from '@/utilities/dataCache'
 import { AdBanner } from '@/components/AdBanner'
 import { PostCard } from '@/components/PostCard'
 
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   },
 }
 
-const getHomeData = unstable_cache(
+const getHomeData = cachedQuery(
   async () => {
     const payload = await getPayload({ config: configPromise })
     const [featuredSet, allPosts, categoriesSet, guidesSet] = await Promise.all([
