@@ -4,10 +4,22 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next/types'
 import { getPayload } from 'payload'
+import { cache } from 'react'
 import { PostRow } from '@/components/PostRow'
 import { isTagIndexable } from '@/utilities/tagIndexing'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
+
+const getTagBySlug = cache(async (slug: string) => {
+  const payload = await getPayload({ config: configPromise })
+  const match = await payload.find({
+    collection: 'tags',
+    depth: 0,
+    limit: 1,
+    where: { slug: { equals: slug } },
+  })
+  return match.docs[0] ?? null
+})
 
 type Args = {
   params: Promise<{
@@ -18,14 +30,7 @@ type Args = {
 export default async function Etiqueta({ params: paramsPromise }: Args) {
   const { tag: tagSlug } = await paramsPromise
   const payload = await getPayload({ config: configPromise })
-
-  const match = await payload.find({
-    collection: 'tags',
-    depth: 0,
-    limit: 1,
-    where: { slug: { equals: decodeURIComponent(tagSlug) } },
-  })
-  const tag = match.docs[0]
+  const tag = await getTagBySlug(decodeURIComponent(tagSlug))
   if (!tag) notFound()
 
   const posts = await payload.find({
@@ -86,13 +91,7 @@ export default async function Etiqueta({ params: paramsPromise }: Args) {
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { tag: tagSlug } = await paramsPromise
   const payload = await getPayload({ config: configPromise })
-  const result = await payload.find({
-    collection: 'tags',
-    depth: 0,
-    limit: 1,
-    where: { slug: { equals: decodeURIComponent(tagSlug) } },
-  })
-  const tag = result.docs[0]
+  const tag = await getTagBySlug(decodeURIComponent(tagSlug))
   const title = tag?.title ?? decodeURIComponent(tagSlug)
   const path = `/etiquetas/${encodeURIComponent(tagSlug)}`
   const description = `Artículos de tecnofreak sobre ${title}.`

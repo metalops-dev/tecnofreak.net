@@ -2,7 +2,7 @@ import configPromise from '@payload-config'
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 import { ProductBoxBlock } from '@/blocks/ProductBox/Component'
 import { AdBanner } from '@/components/AdBanner'
@@ -87,18 +87,33 @@ export default async function PostPage({ slug }: { slug: string }) {
         )
       : []
   } else if (!draft) {
+    const sameTopics: Where[] = [
+      ...(cats.length ? [{ categories: { in: cats.map((category) => category.id) } }] : []),
+      ...(tags.length ? [{ tags: { in: tags.map((tag) => tag.id) } }] : []),
+    ]
     const candidates = await payload.find({
       collection: 'posts',
       draft: false,
       depth: 1,
-      limit: 0,
+      limit: 60,
       overrideAccess: false,
+      sort: '-publishedAt',
       where: {
         and: [
           { _status: { equals: 'published' } },
           { slug: { not_equals: post.slug } },
           { heroImage: { exists: true } },
+          ...(sameTopics.length ? [{ or: sameTopics }] : []),
         ],
+      },
+      select: {
+        title: true,
+        slug: true,
+        heroImage: true,
+        categories: true,
+        tags: true,
+        publishedAt: true,
+        meta: true,
       },
     })
     related = pickRelatedPosts(
@@ -116,7 +131,7 @@ export default async function PostPage({ slug }: { slug: string }) {
     const products = await payload.find({
       collection: 'products',
       depth: 1,
-      limit: 0,
+      limit: 50,
       overrideAccess: false,
     })
     affiliate = randomProducts(products.docs)

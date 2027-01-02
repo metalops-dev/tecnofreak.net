@@ -57,7 +57,7 @@ it('automatically selects posts and products without requiring a category', asyn
   expect(screen.getByText('Automatic post')).toBeTruthy()
   expect(screen.getByText('Automatic product')).toBeTruthy()
   expect(state.find).toHaveBeenCalledWith(
-    expect.objectContaining({ collection: 'products', limit: 0 }),
+    expect.objectContaining({ collection: 'products', limit: 50 }),
   )
 })
 

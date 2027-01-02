@@ -7,8 +7,6 @@ import { getPayload } from 'payload'
 import { AdBanner } from '@/components/AdBanner'
 import { PostCard } from '@/components/PostCard'
 
-export const dynamic = 'force-dynamic'
-
 const SECONDARY = 3
 const FEED = 9
 const TOP_TAGS = 12
@@ -19,6 +17,8 @@ const ESSENTIAL_GUIDE_SLUGS = [
   'ps5-con-linux-y-soporte-para-ssd-m-2-guia-y-detalles',
   'swiss-v0-6r2041-para-gamecube-novedades-y-funciones',
 ]
+
+export const revalidate = 300
 
 export const metadata: Metadata = {
   title: { absolute: siteConfig.homeTitle },

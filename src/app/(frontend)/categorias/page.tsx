@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 import { Media } from '@/components/Media'
 import type { Category } from '@/payload-types'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 function parentID(category: Category) {
   return typeof category.parent === 'object' && category.parent

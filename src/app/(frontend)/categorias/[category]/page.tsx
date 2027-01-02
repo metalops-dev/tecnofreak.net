@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next/types'
 import { getPayload } from 'payload'
+import { cache } from 'react'
 import { PostRow } from '@/components/PostRow'
 import type { Category } from '@/payload-types'
 
@@ -15,6 +16,16 @@ type Args = {
 }
 type CategorySummary = Pick<Category, 'id' | 'title' | 'slug' | 'parent'>
 
+const getCategories = cache(async () => {
+  const payload = await getPayload({ config: configPromise })
+  return payload.find({
+    collection: 'categories',
+    depth: 1,
+    limit: 0,
+    select: { title: true, slug: true, parent: true },
+  })
+})
+
 function parentID(category: CategorySummary) {
   return typeof category.parent === 'object' && category.parent
     ? category.parent.id
@@ -23,7 +34,11 @@ function parentID(category: CategorySummary) {
       : null
 }
 
-function descendantIDs(categoryID: number, children: Map<number, number[]>, seen = new Set<number>()): number[] {
+function descendantIDs(
+  categoryID: number,
+  children: Map<number, number[]>,
+  seen = new Set<number>(),
+): number[] {
   if (seen.has(categoryID)) return []
   seen.add(categoryID)
   const ids = [categoryID]
@@ -37,12 +52,7 @@ export default async function Categoria({ params: paramsPromise, searchParams }:
   const { category: categorySlug } = await paramsPromise
   const { all } = await searchParams
   const payload = await getPayload({ config: configPromise })
-  const allCategories = await payload.find({
-    collection: 'categories',
-    depth: 1,
-    limit: 0,
-    select: { title: true, slug: true, parent: true },
-  })
+  const allCategories = await getCategories()
   const category = allCategories.docs.find(({ slug }) => slug === decodeURIComponent(categorySlug))
   if (!category) notFound()
   const parent = typeof category.parent === 'object' && category.parent ? category.parent : null
@@ -190,14 +200,9 @@ export async function generateMetadata({
 }: Args): Promise<Metadata> {
   const { category } = await paramsPromise
   const { all } = await searchParamsPromise
-  const payload = await getPayload({ config: configPromise })
-  const result = await payload.find({
-    collection: 'categories',
-    depth: 0,
-    limit: 1,
-    where: { slug: { equals: decodeURIComponent(category) } },
-  })
-  const title = result.docs[0]?.title ?? decodeURIComponent(category)
+  const allCategories = await getCategories()
+  const categoryDoc = allCategories.docs.find((doc) => doc.slug === decodeURIComponent(category))
+  const title = categoryDoc?.title ?? decodeURIComponent(category)
   const path = `/categorias/${encodeURIComponent(category)}`
   const description = `Noticias y guías de tecnofreak sobre ${title}.`
   return {
@@ -205,6 +210,6 @@ export async function generateMetadata({
     description,
     openGraph: mergeOpenGraph({ title: `Categoría: ${title}`, description, url: path }),
     alternates: { canonical: `/categorias/${encodeURIComponent(category)}` },
-    robots: all === '1' || !result.docs[0] ? { index: false, follow: true } : undefined,
+    robots: all === '1' || !categoryDoc ? { index: false, follow: true } : undefined,
   }
 }

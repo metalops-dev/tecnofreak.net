@@ -3,13 +3,29 @@ import { getServerSideSitemap } from 'next-sitemap'
 import { getPayload } from 'payload'
 import { siteConfig } from '@/utilities/siteConfig'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export async function GET() {
   const payload = await getPayload({ config })
   const [categories, posts] = await Promise.all([
-    payload.find({ collection: 'categories', depth: 0, pagination: false, limit: 0, overrideAccess: false, select: { slug: true, parent: true } }),
-    payload.find({ collection: 'posts', depth: 0, pagination: false, limit: 0, draft: false, overrideAccess: false, where: { _status: { equals: 'published' } }, select: { categories: true } }),
+    payload.find({
+      collection: 'categories',
+      depth: 0,
+      pagination: false,
+      limit: 0,
+      overrideAccess: false,
+      select: { slug: true, parent: true },
+    }),
+    payload.find({
+      collection: 'posts',
+      depth: 0,
+      pagination: false,
+      limit: 0,
+      draft: false,
+      overrideAccess: false,
+      where: { _status: { equals: 'published' } },
+      select: { categories: true },
+    }),
   ])
   const byID = new Map(categories.docs.map((category) => [category.id, category]))
   const included = new Set<number>()
@@ -24,7 +40,11 @@ export async function GET() {
       }
     }
   }
-  return getServerSideSitemap(categories.docs
-    .filter((category) => category.slug && included.has(category.id))
-    .map((category) => ({ loc: `${siteConfig.url}/categorias/${encodeURIComponent(category.slug)}` })))
+  return getServerSideSitemap(
+    categories.docs
+      .filter((category) => category.slug && included.has(category.id))
+      .map((category) => ({
+        loc: `${siteConfig.url}/categorias/${encodeURIComponent(category.slug)}`,
+      })),
+  )
 }

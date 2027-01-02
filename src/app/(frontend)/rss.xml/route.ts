@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import { canonicalURL, siteConfig } from '@/utilities/siteConfig'
 import { seoExcerpt } from '@/utilities/seoExcerpt'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 300
 
 function escapeXml(s: string): string {
   return s

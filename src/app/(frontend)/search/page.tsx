@@ -20,7 +20,6 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
     collection: 'search',
     depth: 0,
     limit: 24,
-    pagination: false,
     ...(query
       ? {
           where: {
