@@ -1,29 +1,39 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next/types'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import { TagsDirectory } from '@/components/TagsDirectory'
 
 export const dynamic = 'force-dynamic'
 
+const getTagDirectory = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config: configPromise })
+    const [tags, posts] = await Promise.all([
+      payload.find({
+        collection: 'tags',
+        depth: 0,
+        limit: 0,
+        sort: 'title',
+      }),
+      payload.find({
+        collection: 'posts',
+        draft: false,
+        depth: 0,
+        limit: 0,
+        overrideAccess: false,
+        select: { tags: true },
+        where: { _status: { equals: 'published' } },
+      }),
+    ])
+    return { tags, posts }
+  },
+  ['tag-directory'],
+  { tags: ['tags', 'posts'], revalidate: 300 },
+)
+
 export default async function Etiquetas() {
-  const payload = await getPayload({ config: configPromise })
-  const [tags, posts] = await Promise.all([
-    payload.find({
-      collection: 'tags',
-      depth: 0,
-      limit: 0,
-      sort: 'title',
-    }),
-    payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 0,
-      limit: 0,
-      overrideAccess: false,
-      select: { tags: true },
-      where: { _status: { equals: 'published' } },
-    }),
-  ])
+  const { tags, posts } = await getTagDirectory()
 
   const counts = new Map<number, number>()
   for (const p of posts.docs) {

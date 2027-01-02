@@ -1,5 +1,6 @@
 import { siteConfig, websiteSchema } from '@/utilities/siteConfig'
 import type { Metadata } from 'next'
+import { unstable_cache } from 'next/cache'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import configPromise from '@payload-config'
 import Link from 'next/link'
@@ -37,54 +38,62 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function HomePage() {
-  const payload = await getPayload({ config: configPromise })
+const getHomeData = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config: configPromise })
+    const [featuredSet, allPosts, categoriesSet, guidesSet] = await Promise.all([
+      payload.find({
+        collection: 'posts',
+        draft: false,
+        depth: 1,
+        limit: 1 + SECONDARY + FEED,
+        overrideAccess: false,
+        sort: '-publishedAt',
+        where: { _status: { equals: 'published' } },
+        select: {
+          title: true,
+          slug: true,
+          heroImage: true,
+          meta: true,
+          categories: true,
+          publishedAt: true,
+        },
+      }),
+      payload.find({
+        collection: 'posts',
+        draft: false,
+        depth: 0,
+        limit: 0,
+        overrideAccess: false,
+        where: { _status: { equals: 'published' } },
+        select: { categories: true },
+      }),
+      payload.find({
+        collection: 'categories',
+        limit: 0,
+        depth: 0,
+        sort: 'title',
+      }),
+      payload.find({
+        collection: 'posts',
+        draft: false,
+        depth: 0,
+        limit: ESSENTIAL_GUIDE_SLUGS.length,
+        overrideAccess: false,
+        where: {
+          and: [{ _status: { equals: 'published' } }, { slug: { in: ESSENTIAL_GUIDE_SLUGS } }],
+        },
+        select: { title: true, slug: true },
+      }),
+    ])
+    return { featuredSet, allPosts, categoriesSet, guidesSet }
+  },
+  ['home-data'],
+  { tags: ['posts', 'categories'], revalidate: 300 },
+)
 
-  const [featuredSet, allPosts, categoriesSet, guidesSet] = await Promise.all([
-    payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 1,
-      limit: 1 + SECONDARY + FEED,
-      overrideAccess: false,
-      sort: '-publishedAt',
-      where: { _status: { equals: 'published' } },
-      select: {
-        title: true,
-        slug: true,
-        heroImage: true,
-        meta: true,
-        categories: true,
-        publishedAt: true,
-      },
-    }),
-    payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 0,
-      limit: 0,
-      overrideAccess: false,
-      where: { _status: { equals: 'published' } },
-      select: { categories: true },
-    }),
-    payload.find({
-      collection: 'categories',
-      limit: 0,
-      depth: 0,
-      sort: 'title',
-    }),
-    payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 0,
-      limit: ESSENTIAL_GUIDE_SLUGS.length,
-      overrideAccess: false,
-      where: {
-        and: [{ _status: { equals: 'published' } }, { slug: { in: ESSENTIAL_GUIDE_SLUGS } }],
-      },
-      select: { title: true, slug: true },
-    }),
-  ])
+export default async function HomePage() {
+  const { featuredSet, allPosts, categoriesSet, guidesSet } = await getHomeData()
 
   const posts = featuredSet.docs
   const featured = posts[0]

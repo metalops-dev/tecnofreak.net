@@ -2,9 +2,14 @@ import type { CollectionConfig } from 'payload'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { revalidateCollection } from '../hooks/revalidateCollection'
 
 export const Products: CollectionConfig = {
   slug: 'products',
+  hooks: {
+    afterChange: [revalidateCollection('products')],
+    afterDelete: [revalidateCollection('products')],
+  },
   access: {
     create: authenticated,
     delete: authenticated,

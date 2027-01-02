@@ -1,18 +1,27 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next/types'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import { ProductsExplorer } from '@/components/ProductsExplorer'
 
 export const dynamic = 'force-dynamic'
 
+const getProducts = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config: configPromise })
+    return payload.find({
+      collection: 'products',
+      depth: 1,
+      limit: 0,
+      sort: 'title',
+    })
+  },
+  ['products-page'],
+  { tags: ['products'], revalidate: 300 },
+)
+
 export default async function Productos() {
-  const payload = await getPayload({ config: configPromise })
-  const products = await payload.find({
-    collection: 'products',
-    depth: 1,
-    limit: 0,
-    sort: 'title',
-  })
+  const products = await getProducts()
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">

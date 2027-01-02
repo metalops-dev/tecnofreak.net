@@ -11,6 +11,7 @@ import * as migration_20261207_100000_add_product_description from './20261207_1
 
 import * as migration_20261214_100000_add_featured_product_mode from './20261214_100000_add_featured_product_mode'
 import * as migration_20261215_100000_add_related_posts_mode from './20261215_100000_add_related_posts_mode'
+import * as migration_20270102_120000_add_comments_approved_index from './20270102_120000_add_comments_approved_index'
 
 export const migrations = [
   {
@@ -67,5 +68,10 @@ export const migrations = [
     up: migration_20261215_100000_add_related_posts_mode.up,
     down: migration_20261215_100000_add_related_posts_mode.down,
     name: '20261215_100000_add_related_posts_mode',
+  },
+  {
+    up: migration_20270102_120000_add_comments_approved_index.up,
+    down: migration_20270102_120000_add_comments_approved_index.down,
+    name: '20270102_120000_add_comments_approved_index',
   },
 ]

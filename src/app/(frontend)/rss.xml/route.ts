@@ -1,4 +1,5 @@
 import configPromise from '@payload-config'
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import { canonicalURL, siteConfig } from '@/utilities/siteConfig'
 import { seoExcerpt } from '@/utilities/seoExcerpt'
@@ -14,19 +15,27 @@ function escapeXml(s: string): string {
     .replace(/'/g, '&apos;')
 }
 
+const getRssPosts = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config: configPromise })
+    return payload.find({
+      collection: 'posts',
+      draft: false,
+      depth: 0,
+      limit: 50,
+      overrideAccess: false,
+      sort: '-publishedAt',
+      where: { _status: { equals: 'published' } },
+      select: { title: true, slug: true, meta: true, publishedAt: true, content: true },
+    })
+  },
+  ['rss-posts'],
+  { tags: ['posts'], revalidate: 300 },
+)
+
 export async function GET() {
-  const payload = await getPayload({ config: configPromise })
   const SITE_URL = siteConfig.url
-  const posts = await payload.find({
-    collection: 'posts',
-    draft: false,
-    depth: 0,
-    limit: 50,
-    overrideAccess: false,
-    sort: '-publishedAt',
-    where: { _status: { equals: 'published' } },
-    select: { title: true, slug: true, meta: true, publishedAt: true, content: true },
-  })
+  const posts = await getRssPosts()
 
   const items = posts.docs
     .map((post) => {

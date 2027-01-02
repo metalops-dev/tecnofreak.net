@@ -1,5 +1,6 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
+import { unstable_cache } from 'next/cache'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { getPayload, type Where } from 'payload'
@@ -23,6 +24,60 @@ import { canonicalURL, publisher, siteConfig } from '@/utilities/siteConfig'
 import { seoExcerpt } from '@/utilities/seoExcerpt'
 import { pickRelatedPosts } from '@/utilities/relatedPosts'
 import { randomProducts } from '@/utilities/randomProducts'
+import { seededRandom } from '@/utilities/seededRandom'
+
+const getRelatedCandidates = unstable_cache(
+  async (slug: string, categoryIDs: number[], tagIDs: number[]): Promise<Post[]> => {
+    const payload = await getPayload({ config: configPromise })
+    const sameTopics: Where[] = [
+      ...(categoryIDs.length ? [{ categories: { in: categoryIDs } }] : []),
+      ...(tagIDs.length ? [{ tags: { in: tagIDs } }] : []),
+    ]
+    const result = await payload.find({
+      collection: 'posts',
+      draft: false,
+      depth: 1,
+      limit: 60,
+      overrideAccess: false,
+      sort: '-publishedAt',
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          { slug: { not_equals: slug } },
+          { heroImage: { exists: true } },
+          ...(sameTopics.length ? [{ or: sameTopics }] : []),
+        ],
+      },
+      select: {
+        title: true,
+        slug: true,
+        heroImage: true,
+        categories: true,
+        tags: true,
+        publishedAt: true,
+        meta: true,
+      },
+    })
+    return result.docs as Post[]
+  },
+  ['related-candidates'],
+  { tags: ['posts'], revalidate: 300 },
+)
+
+const getAffiliateProducts = unstable_cache(
+  async (): Promise<Product[]> => {
+    const payload = await getPayload({ config: configPromise })
+    const products = await payload.find({
+      collection: 'products',
+      depth: 1,
+      limit: 50,
+      overrideAccess: false,
+    })
+    return products.docs as Product[]
+  },
+  ['affiliate-products'],
+  { tags: ['products'], revalidate: 300 },
+)
 
 function categoryPath(category: Category): Category[] {
   const path: Category[] = []
@@ -87,39 +142,16 @@ export default async function PostPage({ slug }: { slug: string }) {
         )
       : []
   } else if (!draft) {
-    const sameTopics: Where[] = [
-      ...(cats.length ? [{ categories: { in: cats.map((category) => category.id) } }] : []),
-      ...(tags.length ? [{ tags: { in: tags.map((tag) => tag.id) } }] : []),
-    ]
-    const candidates = await payload.find({
-      collection: 'posts',
-      draft: false,
-      depth: 1,
-      limit: 60,
-      overrideAccess: false,
-      sort: '-publishedAt',
-      where: {
-        and: [
-          { _status: { equals: 'published' } },
-          { slug: { not_equals: post.slug } },
-          { heroImage: { exists: true } },
-          ...(sameTopics.length ? [{ or: sameTopics }] : []),
-        ],
-      },
-      select: {
-        title: true,
-        slug: true,
-        heroImage: true,
-        categories: true,
-        tags: true,
-        publishedAt: true,
-        meta: true,
-      },
-    })
+    const candidates = await getRelatedCandidates(
+      post.slug,
+      cats.map((category) => category.id),
+      tags.map((tag) => tag.id),
+    )
     related = pickRelatedPosts(
       { categoryIDs: cats.map((category) => category.id), tagIDs: tags.map((tag) => tag.id) },
-      candidates.docs as Post[],
+      candidates,
       3,
+      seededRandom(post.id),
     )
   }
 
@@ -128,13 +160,8 @@ export default async function PostPage({ slug }: { slug: string }) {
     if (Array.isArray(post.affiliateProducts))
       affiliate = post.affiliateProducts.filter((p): p is Product => typeof p === 'object')
   } else {
-    const products = await payload.find({
-      collection: 'products',
-      depth: 1,
-      limit: 50,
-      overrideAccess: false,
-    })
-    affiliate = randomProducts(products.docs)
+    const products = await getAffiliateProducts()
+    affiliate = randomProducts(products, 2, seededRandom(post.id + 17))
   }
   const hasInlineAffiliates =
     affiliate.length > 0 || JSON.stringify(post.content ?? {}).includes('"productBox"')
