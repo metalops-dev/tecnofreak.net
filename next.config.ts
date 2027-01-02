@@ -17,6 +17,7 @@ const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 const nextConfig: NextConfig = {
   compress: true,
+  output: 'standalone',
   poweredByHeader: false,
   experimental: {
     optimizePackageImports: [

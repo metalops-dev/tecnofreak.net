@@ -1,11 +1,11 @@
 services:
   media-init:
     image: ghcr.io/metalops-dev/tecnofreak.net:latest
-    restart: "no"
-    command: ["sh", "-c", "mkdir -p /media && chown -R 1000:1000 /media"]
+    restart: 'no'
+    command: ['sh', '-c', 'mkdir -p /media && chown -R 1000:1000 /media']
     volumes:
       - /mnt/tecnofreak/media_data:/media
-    user: "0:0"
+    user: '0:0'
 
   cms:
     image: ghcr.io/metalops-dev/tecnofreak.net:latest
@@ -26,12 +26,12 @@ services:
       - /mnt/tecnofreak/media_data:/app/public/media
       - next_cache:/app/.next/cache
     expose:
-      - "3000"
+      - '3000'
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
       - /run:rw,noexec,nosuid,size=16m
-    user: "1000:1000"
+    user: '1000:1000'
     labels:
       - traefik.enable=true
       - traefik.http.routers.cms-https.rule=Host(`cms.tecnofreak.net`)
@@ -46,19 +46,19 @@ services:
 
   next-cache-init:
     image: alpine:3.25
-    command: ["sh", "-c", "mkdir -p /cache/images && chown -R 1000:1000 /cache"]
-    user: "0:0"
+    command: ['sh', '-c', 'mkdir -p /cache/images && chown -R 1000:1000 /cache']
+    user: '0:0'
     volumes:
       - next_cache:/cache
-    restart: "no"
+    restart: 'no'
 
   cms-migrate:
-    image: ghcr.io/metalops-dev/tecnofreak.net:latest
-    profiles: ["migrate"]
+    image: ghcr.io/metalops-dev/tecnofreak.net-migrate:latest
+    profiles: ['migrate']
     depends_on:
       db:
         condition: service_healthy
-    command: ["./node_modules/.bin/payload", "migrate"]
+    command: ['./node_modules/.bin/payload', 'migrate']
     env_file: .env
     environment:
       DATABASE_URL: postgres://cms:${POSTGRES_PASSWORD}@db:5432/tecnofreak
@@ -67,7 +67,7 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
       - /run:rw,noexec,nosuid,size=16m
-    user: "1000:1000"
+    user: '1000:1000'
     networks:
       - cms_internal
 
@@ -84,16 +84,16 @@ services:
       - /mnt/tecnofreak/db_data:/var/lib/postgresql/data:rw
       - ./init-cms.sh:/docker-entrypoint-initdb.d/01-cms.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d tecnofreak"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d tecnofreak']
       interval: 5s
       timeout: 5s
       retries: 12
     expose:
-      - "5432"
+      - '5432'
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=32m
       - /run/postgresql:rw,noexec,nosuid,size=8m
-    user: "70:70"
+    user: '70:70'
     networks:
       - cms_internal
       - postgres_network

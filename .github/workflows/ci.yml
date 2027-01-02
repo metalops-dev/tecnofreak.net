@@ -249,12 +249,27 @@ jobs:
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
+          target: runtime
           load: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: |
             ghcr.io/${{ github.repository }}:ci-${{ github.sha }}
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build migration image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          target: migrate
+          load: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: |
+            ghcr.io/${{ github.repository }}-migrate:ci-${{ github.sha }}
+            ghcr.io/${{ github.repository }}-migrate:latest
+            ghcr.io/${{ github.repository }}-migrate:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -285,7 +300,7 @@ jobs:
             -e DATABASE_URL="$DATABASE_URL" \
             -e PAYLOAD_SECRET="$PAYLOAD_SECRET" \
             -e NEXT_PUBLIC_SERVER_URL="$NEXT_PUBLIC_SERVER_URL" \
-            ghcr.io/${{ github.repository }}:ci-${{ github.sha }} \
+            ghcr.io/${{ github.repository }}-migrate:ci-${{ github.sha }} \
             ./node_modules/.bin/payload migrate:status
 
   pr-check:
@@ -407,12 +422,27 @@ jobs:
         uses: docker/build-push-action@v7.4.0
         with:
           context: .
+          target: runtime
           load: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: |
             ghcr.io/${{ github.repository }}:ci-${{ github.sha }}
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build migration image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          target: migrate
+          load: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: |
+            ghcr.io/${{ github.repository }}-migrate:ci-${{ github.sha }}
+            ghcr.io/${{ github.repository }}-migrate:latest
+            ghcr.io/${{ github.repository }}-migrate:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -443,5 +473,5 @@ jobs:
             -e DATABASE_URL="$DATABASE_URL" \
             -e PAYLOAD_SECRET="$PAYLOAD_SECRET" \
             -e NEXT_PUBLIC_SERVER_URL="$NEXT_PUBLIC_SERVER_URL" \
-            ghcr.io/${{ github.repository }}:ci-${{ github.sha }} \
+            ghcr.io/${{ github.repository }}-migrate:ci-${{ github.sha }} \
             ./node_modules/.bin/payload migrate:status
